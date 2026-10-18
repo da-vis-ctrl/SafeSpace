@@ -18,7 +18,7 @@ class UserFactory extends Factory
     {
         return [
             // Temporary test alias; replaced by the friendly alias generator in Step 2.4.
-            'alias' => fake()->unique()->bothify('TestUser####'),
+            'alias' => app(\App\Services\AliasGenerator::class)->generate(),
             'password' => static::$password ??= Hash::make('password'),
             'role' => Role::Student,
             'status' => 'active',
