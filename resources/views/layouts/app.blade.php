@@ -33,6 +33,10 @@
             <nav>
                 @auth
                     <span>{{ auth()->user()->alias }}</span>
+                    <form method="POST" action="{{ route('logout') }}" style="display:inline; margin-left:12px">
+    @csrf
+  <button type="submit" style="background:none; border:0; padding:0; color:inherit; font:inherit; text-decoration:underline; cursor:pointer">Log out</button>
+</form>
                 @else
                     <a href="{{ route('login') }}">Log in</a>
                     <a href="{{ route('register') }}">Join</a>

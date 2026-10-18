@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RecoveryCodeController;
+use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -22,11 +23,13 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 
     // Temporary page until Step 3.3 builds the real login.
-    Route::view('/login', 'auth.login-placeholder')->name('login');
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:30,1')->name('login.store');
 });
 
 // Logged-in users only
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
