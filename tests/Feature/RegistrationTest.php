@@ -25,7 +25,7 @@ it('creates a student account with the suggested alias, records consent and logs
     $this->get('/register');
     $alias = session('pending_alias');
 
-    $this->post('/register', validSignup())->assertRedirect('/dashboard');
+    $this->post('/register', validSignup())->assertRedirect('/recovery-codes');
 
     $user = User::firstWhere('alias', $alias);
     expect($user)->not->toBeNull()

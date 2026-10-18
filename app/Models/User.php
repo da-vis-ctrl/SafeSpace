@@ -84,6 +84,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(SupportRequest::class, 'student_id');
     } 
+        public function recoveryCodes(): HasMany
+    {
+        return $this->hasMany(RecoveryCode::class);
+    }
 
     /** True if the student accepted the CURRENT version of a document and hasn't withdrawn. */
     public function hasAcceptedCurrent(string $document): bool

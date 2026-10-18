@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\RecoveryCodeController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -27,4 +28,5 @@ Route::middleware('guest')->group(function () {
 // Logged-in users only
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
 });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Services\AliasGenerator;
+use App\Services\RecoveryCodes;
 use App\Services\StudentRegistration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class RegisterController extends Controller
         return redirect()->route('register');
     }
 
-    public function store(RegisterRequest $request, StudentRegistration $registration): RedirectResponse
+    public function store(RegisterRequest $request, StudentRegistration $registration, RecoveryCodes $recoveryCodes): RedirectResponse
     {
         // SECURITY: the alias comes from the session, NEVER from the submitted form.
         $alias = $request->session()->pull('pending_alias');
@@ -41,6 +42,9 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate(); // new session ID after login (prevents session fixation)
 
-        return redirect()->route('dashboard');
+        // Show the new recovery codes exactly once, on the next page.
+        $request->session()->flash('recovery_codes', $recoveryCodes->regenerate($user));
+
+        return redirect()->route('recovery-codes.show');
     }
 }
