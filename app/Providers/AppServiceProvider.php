@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
+use App\Models\SupportRequest;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'post' => Post::class,
             'comment' => Comment::class,
+            'support_request' => SupportRequest::class,
         ]);
     }
 }

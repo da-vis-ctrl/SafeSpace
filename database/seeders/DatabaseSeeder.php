@@ -45,6 +45,7 @@ class DatabaseSeeder extends Seeder
             WellnessSeeder::class,
             ResourceSeeder::class,
             CounsellingSeeder::class,
+            SafetyTermSeeder::class,
         ]);  
     }
 }

@@ -41,4 +41,9 @@ return [
         ],
         'statuses' => ['submitted', 'accepted', 'scheduled', 'closed', 'cancelled'],
     ],
+      // Safety routing. PRIVACY: journals are deliberately NOT in this list and must never be.
+    'safety' => [
+        'screened_sources' => ['post', 'comment', 'support_request'],
+        'languages' => ['en', 'sw', 'sheng'],
+    ],  
 ];
