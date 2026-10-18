@@ -2,31 +2,64 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasUlids, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * SECURITY (mass assignment): only these fields may be filled from a form.
+     * role, status and is_seed are deliberately NOT here, so nobody can
+     * sign up as an admin by adding "role=admin" to a request.
      */
+    protected $fillable = ['alias', 'password'];
+
+    /** Never included when a user is turned into an array or JSON. */
+    protected $hidden = ['password', 'remember_token'];
+
+    /** Only public_id gets a random ULID; the internal id stays a normal number. */
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password' => 'hashed',      // hashed automatically when set
+            'role' => Role::class,       // always one of the five roles
+            'is_seed' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    /** URLs use the random public_id, never the guessable internal id. */
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    public function hasRole(Role ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    /** PRIVACY: only verification and disclosure code should call this. */
+    public function identity(): HasOne
+    {
+        return $this->hasOne(IdentityRecord::class);
     }
 }

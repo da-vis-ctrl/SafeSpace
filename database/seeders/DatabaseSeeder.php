@@ -2,24 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * One scripted demo account per role (is_seed = true).
+     * LOCAL DEVELOPMENT ONLY: every password is "password".
+     * All seed data is wiped before the pilot.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (app()->isProduction()) {
+            return; // safety: never create demo accounts on the real server
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $accounts = [
+            ['alias' => 'DemoStudent', 'role' => Role::Student],
+            ['alias' => 'DemoPeerSupporter', 'role' => Role::PeerSupporter],
+            ['alias' => 'DemoCounsellor', 'role' => Role::Counsellor],
+            ['alias' => 'DemoModerator', 'role' => Role::Moderator],
+            ['alias' => 'DemoAdmin', 'role' => Role::Admin],
+        ];
+
+        foreach ($accounts as $account) {
+            User::factory()->create($account);
+        }
     }
 }
