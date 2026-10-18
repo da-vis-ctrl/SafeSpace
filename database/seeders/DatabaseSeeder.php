@@ -27,8 +27,17 @@ class DatabaseSeeder extends Seeder
             ['alias' => 'DemoAdmin', 'role' => Role::Admin],
         ];
 
-        foreach ($accounts as $account) {
-            User::factory()->create($account);
+                foreach ($accounts as $account) {
+            $user = User::factory()->create($account);
+
+            foreach (config('safespace.consent_versions') as $document => $version) {
+                $user->consents()->create([
+                    'document' => $document,
+                    'version' => $version,
+                    'accepted_at' => now(),
+                ]);
+            }
+        }
         }
     }
 }

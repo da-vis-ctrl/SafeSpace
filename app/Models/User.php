@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -61,5 +62,19 @@ class User extends Authenticatable
     public function identity(): HasOne
     {
         return $this->hasOne(IdentityRecord::class);
+    }
+        public function consents(): HasMany
+    {
+        return $this->hasMany(Consent::class);
+    }
+
+    /** True if the student accepted the CURRENT version of a document and hasn't withdrawn. */
+    public function hasAcceptedCurrent(string $document): bool
+    {
+        return $this->consents()
+            ->where('document', $document)
+            ->where('version', config("safespace.consent_versions.$document"))
+            ->whereNull('withdrawn_at')
+            ->exists();
     }
 }
