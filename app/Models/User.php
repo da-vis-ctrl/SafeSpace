@@ -80,6 +80,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(JournalEntry::class);
     }
+       public function supportRequests(): HasMany
+    {
+        return $this->hasMany(SupportRequest::class, 'student_id');
+    } 
 
     /** True if the student accepted the CURRENT version of a document and hasn't withdrawn. */
     public function hasAcceptedCurrent(string $document): bool

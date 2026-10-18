@@ -39,11 +39,12 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
-
         $this->call([
             RoomSeeder::class,
             CommunitySeeder::class,
             WellnessSeeder::class,
-        ]);
+            ResourceSeeder::class,
+            CounsellingSeeder::class,
+        ]);  
     }
 }
