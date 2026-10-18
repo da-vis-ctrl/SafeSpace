@@ -67,6 +67,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Consent::class);
     }
+        public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
 
     /** True if the student accepted the CURRENT version of a document and hasn't withdrawn. */
     public function hasAcceptedCurrent(string $document): bool

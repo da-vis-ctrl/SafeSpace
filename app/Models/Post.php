@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Post extends Model
+{
+    use HasFactory, HasUlids;
+
+    /**
+     * SECURITY (mass assignment): a form can only fill title and body.
+     * The author, room and status are always set by the server.
+     */
+    protected $fillable = ['title', 'body'];
+
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
+    protected function casts(): array
+    {
+        return ['is_seed' => 'boolean'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    /** The alias account that wrote the post. Never use this to reach identity data. */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** What students are allowed to see. */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->where('status', 'visible');
+    }
+}

@@ -9,14 +9,14 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * One scripted demo account per role (is_seed = true).
+     * Scripted demo data (is_seed = true).
      * LOCAL DEVELOPMENT ONLY: every password is "password".
      * All seed data is wiped before the pilot.
      */
     public function run(): void
     {
         if (app()->isProduction()) {
-            return; // safety: never create demo accounts on the real server
+            return; // safety: never create demo data on the real server
         }
 
         $accounts = [
@@ -39,5 +39,10 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        $this->call([
+            RoomSeeder::class,
+            CommunitySeeder::class,
+        ]);
     }
 }
