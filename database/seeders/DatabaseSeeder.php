@@ -27,9 +27,10 @@ class DatabaseSeeder extends Seeder
             ['alias' => 'DemoAdmin', 'role' => Role::Admin],
         ];
 
-                foreach ($accounts as $account) {
+        foreach ($accounts as $account) {
             $user = User::factory()->create($account);
 
+            // Each demo account has accepted the current terms and privacy notice.
             foreach (config('safespace.consent_versions') as $document => $version) {
                 $user->consents()->create([
                     'document' => $document,
@@ -37,7 +38,6 @@ class DatabaseSeeder extends Seeder
                     'accepted_at' => now(),
                 ]);
             }
-        }
         }
     }
 }
