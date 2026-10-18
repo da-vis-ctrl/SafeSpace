@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoomSeeder::class,
             CommunitySeeder::class,
+            WellnessSeeder::class,
         ]);
     }
 }
