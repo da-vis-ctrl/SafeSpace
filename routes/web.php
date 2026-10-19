@@ -31,8 +31,11 @@ Route::middleware('guest')->group(function () {
 });
 
 // Logged-in users only
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
+    Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
+    Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');
 });
