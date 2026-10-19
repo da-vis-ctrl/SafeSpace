@@ -43,18 +43,14 @@ class RecoveryCodes
     /** Use a code. Returns true once for a valid unused code, false otherwise. */
     public function consume(User $user, string $input): bool
     {
-        $code = $user->recoveryCodes()
+        // ONE database command: "mark it used only if it is still unused".
+        // If two requests race with the same code, only one can change the row.
+        $updated = $user->recoveryCodes()
             ->whereNull('used_at')
             ->where('code_hash', $this->hash($input))
-            ->first();
+            ->update(['used_at' => now()]);
 
-        if ($code === null) {
-            return false;
-        }
-
-        $code->forceFill(['used_at' => now()])->save();
-
-        return true;
+        return $updated === 1;
     }
 
     public function remaining(User $user): int

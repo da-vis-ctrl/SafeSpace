@@ -46,6 +46,9 @@
     </header>
 
     <main>
+        @if (session('status'))
+    <div class="notice" role="status" style="margin-bottom:16px">{{ session('status') }}</div>
+    @endif
         @yield('content')
     </main>
 

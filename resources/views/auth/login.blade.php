@@ -30,7 +30,7 @@
 
         <p><button class="btn" type="submit">Log in</button></p>
     </form>
-
+        <p><a href="{{ route('password.forgot') }}">Forgot your password?</a></p>
     <p>New here? <a href="{{ route('register') }}">Join anonymously</a></p>
 </div>
 @endsection

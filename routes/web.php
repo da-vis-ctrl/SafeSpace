@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RecoveryCodeController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RecoverAccountController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -25,6 +26,8 @@ Route::middleware('guest')->group(function () {
     // Temporary page until Step 3.3 builds the real login.
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:30,1')->name('login.store');
+    Route::get('/forgot-password', [RecoverAccountController::class, 'create'])->name('password.forgot');
+    Route::post('/forgot-password', [RecoverAccountController::class, 'store'])->middleware('throttle:20,1')->name('password.forgot.store');
 });
 
 // Logged-in users only
