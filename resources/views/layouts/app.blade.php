@@ -33,6 +33,7 @@
             <nav>
                 @auth
                     <span>{{ auth()->user()->alias }}</span>
+                    <a href="{{ route('settings.show') }}" style="margin-left:12px">Settings</a>
                     <form method="POST" action="{{ route('logout') }}" style="display:inline; margin-left:12px">
     @csrf
   <button type="submit" style="background:none; border:0; padding:0; color:inherit; font:inherit; text-decoration:underline; cursor:pointer">Log out</button>

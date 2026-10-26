@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RecoveryCodeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecoverAccountController;
+use App\Http\Controllers\AccountSettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -38,4 +39,6 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
     Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
     Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');
+    Route::get('/settings', [AccountSettingsController::class, 'show'])->name('settings.show');
+    Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
 });
