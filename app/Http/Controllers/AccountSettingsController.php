@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Services\AliasGenerator;
+use App\Services\PersonalDataExport;
 use App\Services\RecoveryCodes;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +47,6 @@ class AccountSettingsController extends Controller
     /** Replace ALL recovery codes. The new ones are shown once, on the Step 3.2 page. */
     public function regenerateRecoveryCodes(Request $request, RecoveryCodes $recoveryCodes): RedirectResponse
     {
-        // Own error bag, so a mistake shows under THIS form only.
         $request->validateWithBag('recoveryCodes', [
             'current_password' => ['required', 'current_password'],
         ], [
@@ -76,7 +77,6 @@ class AccountSettingsController extends Controller
         // SECURITY: the new alias comes from the session, NEVER from the submitted form.
         $alias = $request->session()->get('pending_new_alias');
 
-        // Someone may have taken it since the page loaded: offer a fresh one instead.
         if (! $alias || $aliases->isTaken($alias)) {
             $request->session()->put('pending_new_alias', $aliases->generate());
 
@@ -90,5 +90,27 @@ class AccountSettingsController extends Controller
         $request->session()->forget('pending_new_alias');
 
         return redirect()->route('settings.show')->with('status', "Your alias is now {$alias}.");
+    }
+
+    /** Download a copy of everything SafeSpace holds about this student. */
+    public function exportData(Request $request, PersonalDataExport $export): JsonResponse
+    {
+        $request->validateWithBag('export', [
+            'current_password' => ['required', 'current_password'],
+        ], [
+            'current_password.current_password' => "That isn't your current password.",
+        ]);
+
+        $filename = 'safespace-my-data-' . now()->format('Y-m-d') . '.json';
+
+        return response()->json(
+            $export->build($request->user()),
+            200,
+            [
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Cache-Control' => 'no-store, private', // the browser must not keep a copy
+            ],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
     }
 }

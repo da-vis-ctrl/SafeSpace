@@ -103,4 +103,24 @@
         <p><button class="btn" type="submit">Create new recovery codes</button></p>
     </form>
 </div>
+<div class="card" style="margin-top:16px">
+    <h2>Download my data</h2>
+    <p>Get a copy of everything SafeSpace holds about your account, including your mood check-ins,
+       journal, posts and counselling requests, as one file.</p>
+    <div class="notice">The file includes your private journal. Save it somewhere only you can open.</div>
+
+    <form method="POST" action="{{ route('settings.export') }}">
+        @csrf
+
+        <p>
+            <label for="export_current_password">Current password</label><br>
+            <input id="export_current_password" name="current_password" type="password" autocomplete="current-password" required>
+        </p>
+        @error('current_password', 'export')
+            <p style="color:#b42318">{{ $message }}</p>
+        @enderror
+
+        <p><button class="btn" type="submit">Download my data</button></p>
+    </form>
+</div>
 @endsection

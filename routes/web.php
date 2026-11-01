@@ -44,5 +44,5 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/settings/recovery-codes', [AccountSettingsController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1')->name('settings.recovery-codes');
     Route::post('/settings/alias/suggest', [AccountSettingsController::class, 'suggestAlias'])->middleware('throttle:20,1')->name('settings.alias.suggest');
     Route::put('/settings/alias', [AccountSettingsController::class, 'updateAlias'])->middleware('throttle:10,1')->name('settings.alias');
-
+    Route::post('/settings/export', [AccountSettingsController::class, 'exportData'])->middleware('throttle:5,1')->name('settings.export');
 });
