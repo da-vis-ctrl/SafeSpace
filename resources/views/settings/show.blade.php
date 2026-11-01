@@ -6,13 +6,7 @@
 <div class="card">
     <h1>Settings</h1>
     <p>Account type: {{ $user->role->label() }}</p>
-    <ul class="toc" aria-label="Sections">
-        <li><a href="#alias">Your alias</a></li>
-        <li><a href="#password">Password</a></li>
-        <li><a href="#codes">Recovery codes</a></li>
-        <li><a href="#export">Download my data</a></li>
-        <li><a href="#delete">Delete my account</a></li>
-    </ul>
+    
 </div>
 
 {{-- ALIAS --}}

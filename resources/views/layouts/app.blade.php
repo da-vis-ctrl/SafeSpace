@@ -12,19 +12,43 @@
         }
         * { box-sizing: border-box; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; }
+        body.drawer-open { overflow: hidden; }
         a { color: var(--green); }
         a:hover { color: var(--green-dark); }
         :focus-visible { outline: 3px solid #f2b84b; outline-offset: 2px; }
+        .muted { color: var(--muted); font-size: .9rem; }
 
         .skip { position: absolute; left: -9999px; }
-        .skip:focus { left: 12px; top: 8px; background: #fff; padding: 8px 12px; border-radius: 6px; z-index: 10; }
+        .skip:focus { left: 12px; top: 8px; background: #fff; padding: 8px 12px; border-radius: 6px; z-index: 40; }
 
         header { background: #fff; border-bottom: 1px solid var(--line); }
         .bar { max-width: 720px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
         .brand { font-weight: 700; color: var(--green); text-decoration: none; font-size: 1.2rem; }
-        nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        nav .who { color: var(--muted); }
-        nav form { display: inline; margin: 0; }
+        .top-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .top-nav form { display: inline; margin: 0; }
+
+        /* Profile button and side drawer */
+        .profile-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--green-soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px 4px 4px; font: inherit; color: var(--ink); cursor: pointer; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+        .overlay { position: fixed; inset: 0; background: rgba(15, 25, 23, .35); z-index: 20; }
+        .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(320px, 88vw); background: #fff; z-index: 30; box-shadow: -4px 0 20px rgba(0, 0, 0, .12); display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
+        .drawer[hidden], .overlay[hidden] { display: none; }
+        .drawer-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+        .drawer-close { margin-left: auto; background: none; border: 0; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 8px; }
+        .menu, .submenu { list-style: none; margin: 0; padding: 0; }
+        .menu { margin-top: 8px; }
+        .menu a { display: block; padding: 10px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); }
+        .menu a:hover, .menu a[aria-current="page"] { background: var(--green-soft); }
+        .menu-row { display: flex; align-items: center; }
+        .menu-row a { flex: 1; }
+        .chev { background: none; border: 0; cursor: pointer; font-size: 1rem; padding: 10px 12px; color: var(--muted); transition: transform .15s; }
+        .chev[aria-expanded="true"] { transform: rotate(180deg); }
+        .submenu a { padding-left: 24px; font-size: .95rem; color: var(--muted); }
+        .drawer-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+        @media (prefers-reduced-motion: no-preference) {
+            .drawer { animation: slide-in .18s ease-out; }
+            @keyframes slide-in { from { transform: translateX(100%); } to { transform: none; } }
+        }
 
         main { max-width: 720px; margin: 0 auto; padding: 28px 20px; }
         h1 { color: var(--green); margin: 0 0 8px; font-size: 1.6rem; line-height: 1.25; }
@@ -43,6 +67,8 @@
 
         .btn { display: inline-block; background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; cursor: pointer; text-decoration: none; margin-top: 16px; }
         .btn:hover { background: var(--green-dark); color: #fff; }
+        .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); margin-top: 0; width: 100%; }
+        .btn-outline:hover { background: var(--green-soft); color: var(--green-dark); }
         .btn-danger { background: var(--danger); }
         .btn-danger:hover { background: var(--danger-dark); }
         .btn-link { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline; cursor: pointer; font: inherit; }
@@ -53,7 +79,6 @@
         .alias-box { border: 2px solid var(--green); background: var(--green-soft); border-radius: 8px; padding: 12px; font-size: 1.4rem; font-weight: 700; text-align: center; margin: 8px 0; }
         .codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; }
         .codes li { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
-        .toc { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
         .notice { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; font-size: .95rem; margin-top: 12px; }
         .status { background: var(--green-soft); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
@@ -73,21 +98,80 @@
     <header>
         <div class="bar">
             <a class="brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
-            <nav aria-label="Account">
+            <div class="top-nav">
                 @auth
-                    <span class="who">{{ auth()->user()->alias }}</span>
-                    <a href="{{ route('settings.show') }}">Settings</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn-link">Log out</button>
-                    </form>
+                    <button type="button" class="profile-btn" id="profile-toggle" aria-expanded="false" aria-controls="profile-menu">
+                        <span class="avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->alias, 0, 1)) }}</span>
+                        <span>My profile</span>
+                    </button>
+                    <noscript>
+                        <a href="{{ route('settings.show') }}">Settings</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn-link">Log out</button>
+                        </form>
+                    </noscript>
                 @else
                     <a href="{{ route('login') }}">Log in</a>
                     <a href="{{ route('register') }}">Join</a>
                 @endauth
-            </nav>
+            </div>
         </div>
     </header>
+
+    @auth
+        @php
+            $me = auth()->user();
+            $onSettings = request()->routeIs('settings.*');
+        @endphp
+        <div class="overlay" id="profile-overlay" hidden></div>
+        <aside class="drawer" id="profile-menu" aria-label="Profile menu" hidden>
+            <div class="drawer-head">
+                <span class="avatar" aria-hidden="true">{{ strtoupper(substr($me->alias, 0, 1)) }}</span>
+                <div>
+                    <strong>{{ $me->alias }}</strong>
+                    <div class="muted">{{ $me->role->label() }}</div>
+                </div>
+                <button type="button" class="drawer-close" data-close aria-label="Close menu">&times;</button>
+            </div>
+
+            <nav aria-label="Profile">
+                <ul class="menu">
+                    <li><a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a></li>
+
+                    @if ($me->hasRole(\App\Enums\Role::Counsellor))
+                        <li><a href="{{ route('counsellor.home') }}">Counsellor area</a></li>
+                    @endif
+                    @if ($me->hasRole(\App\Enums\Role::Moderator))
+                        <li><a href="{{ route('moderation.home') }}">Moderation area</a></li>
+                    @endif
+                    @if ($me->hasRole(\App\Enums\Role::Admin))
+                        <li><a href="{{ route('admin.home') }}">Admin area</a></li>
+                    @endif
+
+                    <li>
+                        <div class="menu-row">
+                            <a href="{{ route('settings.show') }}" @if ($onSettings) aria-current="page" @endif>Settings</a>
+                            <button type="button" class="chev" data-expand aria-controls="settings-sub"
+                                    aria-expanded="{{ $onSettings ? 'true' : 'false' }}" aria-label="Show settings options">&#9662;</button>
+                        </div>
+                        <ul class="submenu" id="settings-sub" @unless ($onSettings) hidden @endunless>
+                            <li><a href="{{ route('settings.show') }}#alias">Your alias</a></li>
+                            <li><a href="{{ route('settings.show') }}#password">Password</a></li>
+                            <li><a href="{{ route('settings.show') }}#codes">Recovery codes</a></li>
+                            <li><a href="{{ route('settings.show') }}#export">Download my data</a></li>
+                            <li><a href="{{ route('settings.show') }}#delete">Delete my account</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <form method="POST" action="{{ route('logout') }}" class="drawer-foot">
+                @csrf
+                <button type="submit" class="btn btn-outline">Log out</button>
+            </form>
+        </aside>
+    @endauth
 
     <main id="main">
         @if (session('status'))
@@ -105,5 +189,56 @@
             <em>Verified contacts will be added after confirmation with the university counselling office.</em>
         </div>
     </footer>
+
+    <script>
+        // Profile drawer: open/close, Esc key, click outside, and the Settings drop-down.
+        (function () {
+            var toggle = document.getElementById('profile-toggle');
+            var drawer = document.getElementById('profile-menu');
+            var overlay = document.getElementById('profile-overlay');
+            if (!toggle || !drawer) return; // guests have no drawer
+
+            function openDrawer() {
+                drawer.hidden = false;
+                overlay.hidden = false;
+                toggle.setAttribute('aria-expanded', 'true');
+                document.body.classList.add('drawer-open');
+                drawer.querySelector('[data-close]').focus();
+            }
+            function closeDrawer() {
+                drawer.hidden = true;
+                overlay.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('drawer-open');
+                toggle.focus();
+            }
+
+            toggle.addEventListener('click', function () {
+                drawer.hidden ? openDrawer() : closeDrawer();
+            });
+            overlay.addEventListener('click', closeDrawer);
+            drawer.querySelector('[data-close]').addEventListener('click', closeDrawer);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+            });
+
+            // "Settings ▾": the arrow shows or hides the options; the word opens the page.
+            drawer.querySelectorAll('[data-expand]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var list = document.getElementById(button.getAttribute('aria-controls'));
+                    var isOpen = button.getAttribute('aria-expanded') === 'true';
+                    button.setAttribute('aria-expanded', String(!isOpen));
+                    list.hidden = isOpen;
+                });
+            });
+
+            // Already on Settings? Close the drawer so the chosen section is visible.
+            drawer.querySelectorAll('.submenu a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (new URL(link.href).pathname === location.pathname) closeDrawer();
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

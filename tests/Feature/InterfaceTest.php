@@ -23,12 +23,12 @@ it('uses kind, plain wording for common mistakes', function () {
         ]);
 });
 
-it('has a skip link and links to every settings section', function () {
+it('has a skip link, and every settings section can be reached from the menu', function () {
     $this->get('/')->assertSee('Skip to main content');
 
     $page = $this->actingAs(User::factory()->create())->get('/settings');
     foreach (['alias', 'password', 'codes', 'export', 'delete'] as $section) {
-        $page->assertSee('href="#' . $section . '"', false)
-             ->assertSee('id="' . $section . '"', false);
+        $page->assertSee('id="' . $section . '"', false)
+             ->assertSee(route('settings.show') . '#' . $section, false);
     }
 });
