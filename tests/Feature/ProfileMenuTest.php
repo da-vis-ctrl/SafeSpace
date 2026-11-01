@@ -20,8 +20,8 @@ it('gives a logged-in student a profile menu with settings options and log out',
         ->assertSee('My profile')
         ->assertSee('id="profile-menu"', false)
         ->assertSee($student->alias)
-        ->assertSee(route('settings.show') . '#password', false)
-        ->assertSee(route('settings.show') . '#delete', false)
+        ->assertSee(route('settings.password.edit'), false)
+        ->assertSee(route('settings.delete'), false)
         ->assertSee(route('logout'), false)
         ->assertDontSee(route('counsellor.home'), false); // students see no staff links
 });

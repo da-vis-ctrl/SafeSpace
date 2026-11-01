@@ -79,6 +79,15 @@
         .alias-box { border: 2px solid var(--green); background: var(--green-soft); border-radius: 8px; padding: 12px; font-size: 1.4rem; font-weight: 700; text-align: center; margin: 8px 0; }
         .codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; }
         .codes li { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+        .back { display: inline-block; margin-bottom: 12px; }
+        .settings-list { list-style: none; margin: 16px 0 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+        .settings-list li + li { border-top: 1px solid var(--line); }
+        .settings-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; text-decoration: none; color: var(--ink); }
+        .settings-list a:hover { background: var(--green-soft); }
+        .settings-list .what { display: block; font-weight: 600; }
+        .settings-list .detail { display: block; color: var(--muted); font-size: .9rem; }
+        .settings-list .go { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+        .settings-list .danger .what { color: var(--danger); }
 
         .notice { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; font-size: .95rem; margin-top: 12px; }
         .status { background: var(--green-soft); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
@@ -156,11 +165,11 @@
                                     aria-expanded="{{ $onSettings ? 'true' : 'false' }}" aria-label="Show settings options">&#9662;</button>
                         </div>
                         <ul class="submenu" id="settings-sub" @unless ($onSettings) hidden @endunless>
-                            <li><a href="{{ route('settings.show') }}#alias">Your alias</a></li>
-                            <li><a href="{{ route('settings.show') }}#password">Password</a></li>
-                            <li><a href="{{ route('settings.show') }}#codes">Recovery codes</a></li>
-                            <li><a href="{{ route('settings.show') }}#export">Download my data</a></li>
-                            <li><a href="{{ route('settings.show') }}#delete">Delete my account</a></li>
+                            <li><a href="{{ route('settings.alias.edit') }}">Your alias</a></li>
+                            <li><a href="{{ route('settings.password.edit') }}">Password</a></li>
+                            <li><a href="{{ route('settings.recovery-codes.edit') }}">Recovery codes</a></li>
+                            <li><a href="{{ route('settings.export.edit') }}">Download my data</a></li>
+                            <li><a href="{{ route('settings.delete') }}">Delete my account</a></li>  
                         </ul>
                     </li>
                 </ul>

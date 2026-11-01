@@ -13,18 +13,18 @@ function aliasStudent(): User
 it('suggests a new alias that is different from the current one', function () {
     $student = aliasStudent();
 
-    $this->actingAs($student)->get('/settings')->assertOk();
+    $this->actingAs($student)->get('/settings/alias')->assertOk();
     $suggested = session('pending_new_alias');
 
     expect($suggested)->not->toBeNull()->not->toBe($student->alias);
-    $this->get('/settings')->assertSee($suggested);
+    $this->get('/settings/alias')->assertSee($suggested);
 });
 
 it('changes the alias to the suggestion after checking the password', function () {
     $student = aliasStudent();
     $old = $student->alias;
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $suggested = session('pending_new_alias');
 
     $this->put('/settings/alias', ['current_password' => 'current-pass-1'])
@@ -40,7 +40,7 @@ it('keeps the alias when the current password is wrong', function () {
     $student = aliasStudent();
     $old = $student->alias;
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $this->put('/settings/alias', ['current_password' => 'a-wrong-guess-9'])
         ->assertSessionHasErrorsIn('alias', 'current_password');
 
@@ -50,7 +50,7 @@ it('keeps the alias when the current password is wrong', function () {
 it('ignores an alias typed into the form', function () {
     $student = aliasStudent();
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $suggested = session('pending_new_alias');
 
     $this->put('/settings/alias', ['current_password' => 'current-pass-1', 'alias' => 'JohnKamauBSCCS']);
@@ -61,10 +61,10 @@ it('ignores an alias typed into the form', function () {
 it('gives a different suggestion when asked', function () {
     $student = aliasStudent();
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $first = session('pending_new_alias');
 
-    $this->post('/settings/alias/suggest')->assertRedirect('/settings');
+    $this->post('/settings/alias/suggest')->assertRedirect('/settings/alias');
 
     expect(session('pending_new_alias'))->not->toBe($first);
 });
@@ -73,11 +73,12 @@ it('offers a fresh suggestion if the alias was taken in the meantime', function 
     $student = aliasStudent();
     $old = $student->alias;
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $suggested = session('pending_new_alias');
     User::factory()->create(['alias' => $suggested]); // someone else takes it first
 
     $this->put('/settings/alias', ['current_password' => 'current-pass-1'])
+        ->assertRedirect('/settings/alias')
         ->assertSessionHasErrorsIn('alias', 'alias');
 
     expect($student->fresh()->alias)->toBe($old)
@@ -88,7 +89,7 @@ it('logs in with the new alias, not the old one', function () {
     $student = aliasStudent();
     $old = $student->alias;
 
-    $this->actingAs($student)->get('/settings');
+    $this->actingAs($student)->get('/settings/alias');
     $new = session('pending_new_alias');
     $this->put('/settings/alias', ['current_password' => 'current-pass-1']);
     $this->post('/logout');

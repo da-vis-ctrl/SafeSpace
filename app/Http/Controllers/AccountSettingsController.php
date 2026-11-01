@@ -14,19 +14,53 @@ use Illuminate\View\View;
 
 class AccountSettingsController extends Controller
 {
-    public function show(Request $request, RecoveryCodes $recoveryCodes, AliasGenerator $aliases): View
+    // ----- Pages (GET) -----------------------------------------------------
+
+    /** The list of settings. Each row opens its own page. */
+    public function show(Request $request, RecoveryCodes $recoveryCodes): View
+    {
+        return view('settings.index', [
+            'user' => $request->user(),
+            'codesLeft' => $recoveryCodes->remaining($request->user()),
+        ]);
+    }
+
+    public function editAlias(Request $request, AliasGenerator $aliases): View
     {
         // Keep one suggested new alias in the session (never taken from a form).
         if (! $request->session()->has('pending_new_alias')) {
             $request->session()->put('pending_new_alias', $aliases->generate());
         }
 
-        return view('settings.show', [
+        return view('settings.alias', [
             'user' => $request->user(),
-            'codesLeft' => $recoveryCodes->remaining($request->user()),
             'suggestedAlias' => $request->session()->get('pending_new_alias'),
         ]);
     }
+
+    public function editPassword(): View
+    {
+        return view('settings.password');
+    }
+
+    public function editRecoveryCodes(Request $request, RecoveryCodes $recoveryCodes): View
+    {
+        return view('settings.recovery-codes', [
+            'codesLeft' => $recoveryCodes->remaining($request->user()),
+        ]);
+    }
+
+    public function editExport(): View
+    {
+        return view('settings.export');
+    }
+
+    public function confirmDelete(Request $request): View
+    {
+        return view('settings.delete', ['user' => $request->user()]);
+    }
+
+    // ----- Actions (PUT / POST) -------------------------------------------
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
@@ -63,7 +97,7 @@ class AccountSettingsController extends Controller
     {
         $request->session()->put('pending_new_alias', $aliases->generate());
 
-        return redirect()->route('settings.show');
+        return redirect()->route('settings.alias.edit');
     }
 
     public function updateAlias(Request $request, AliasGenerator $aliases): RedirectResponse
@@ -80,7 +114,7 @@ class AccountSettingsController extends Controller
         if (! $alias || $aliases->isTaken($alias)) {
             $request->session()->put('pending_new_alias', $aliases->generate());
 
-            return redirect()->route('settings.show')->withErrors(
+            return redirect()->route('settings.alias.edit')->withErrors(
                 ['alias' => 'That alias was just taken by someone else. Here is a new suggestion; please confirm again.'],
                 'alias'
             );
@@ -108,7 +142,7 @@ class AccountSettingsController extends Controller
             200,
             [
                 'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-                'Cache-Control' => 'no-store, private', // the browser must not keep a copy
+                'Cache-Control' => 'no-store, private',
             ],
             JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         );

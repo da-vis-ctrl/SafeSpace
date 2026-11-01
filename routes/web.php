@@ -47,4 +47,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/settings/alias', [AccountSettingsController::class, 'updateAlias'])->middleware('throttle:10,1')->name('settings.alias');
     Route::post('/settings/export', [AccountSettingsController::class, 'exportData'])->middleware('throttle:5,1')->name('settings.export');
     Route::delete('/settings/account', [AccountDeletionController::class, 'destroy'])->middleware('throttle:5,1')->name('settings.account.destroy');
+    Route::get('/settings/alias', [AccountSettingsController::class, 'editAlias'])->name('settings.alias.edit');
+    Route::get('/settings/password', [AccountSettingsController::class, 'editPassword'])->name('settings.password.edit');
+    Route::get('/settings/recovery-codes', [AccountSettingsController::class, 'editRecoveryCodes'])->name('settings.recovery-codes.edit');
+    Route::get('/settings/export', [AccountSettingsController::class, 'editExport'])->name('settings.export.edit');
+    Route::get('/settings/delete', [AccountSettingsController::class, 'confirmDelete'])->name('settings.delete');
 });

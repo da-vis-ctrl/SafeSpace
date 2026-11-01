@@ -79,8 +79,10 @@ it('sends guests to the login page instead of exporting', function () {
     $this->post('/settings/export', ['current_password' => 'anything'])->assertRedirect('/login');
 });
 
-it('only exports from the button, never from a plain link', function () {
-    $this->actingAs(exportStudent())->get('/settings/export')->assertStatus(405);
+it('shows the export page on a plain link, but only downloads from the button', function () {
+    $response = $this->actingAs(exportStudent())->get('/settings/export')->assertOk();
+
+    expect($response->headers->get('Content-Disposition'))->toBeNull(); // a page, not a file
 });
 
 it('limits how often the export can be tried', function () {
