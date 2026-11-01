@@ -111,10 +111,21 @@
 
         footer { max-width: 720px; margin: 0 auto; padding: 8px 20px 40px; }
 
+        /* Bigger tap target for the Settings arrow in the drawer (44px minimum) */
+        .chev { min-width: 44px; min-height: 44px; }
+
         @media (max-width: 480px) {
             main { padding: 20px 14px; }
             .card { padding: 18px; }
             .codes { grid-template-columns: 1fr; }
+
+            /* Keep the header on one row on phones */
+            .bar { flex-wrap: nowrap; padding: 10px 14px; }
+            .brand { font-size: 1.1rem; }
+            .top-nav { flex-wrap: nowrap; gap: 12px; }
+            .profile-label { display: none; }        /* show only the avatar circle */
+            .profile-btn { padding: 2px; }
+            .avatar { width: 36px; height: 36px; }    /* bigger, easier to tap */
         }
     </style>
 </head>
@@ -127,9 +138,9 @@
             <div class="top-nav">
                 <a class="help-link" href="{{ route('help') }}">Get help now</a>
                 @auth
-                    <button type="button" class="profile-btn" id="profile-toggle" aria-expanded="false" aria-controls="profile-menu">
+                      <button type="button" class="profile-btn" id="profile-toggle" aria-label="My profile" aria-expanded="false" aria-controls="profile-menu">
                         <span class="avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->alias, 0, 1)) }}</span>
-                        <span>My profile</span>
+                        <span class="profile-label">My profile</span>
                     </button>
                     <noscript>
                         <a href="{{ route('settings.show') }}">Settings</a>

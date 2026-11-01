@@ -34,3 +34,9 @@ it('shows each staff member only the link to their own area', function () {
         ->assertDontSee(route('admin.home'), false)
         ->assertDontSee(route('moderation.home'), false);
 });
+it('keeps the profile button named for screen readers when the text is hidden on phones', function () {
+    $this->actingAs(\App\Models\User::factory()->create())
+        ->get('/dashboard')
+        ->assertSee('aria-label="My profile"', false)
+        ->assertSee('class="profile-label"', false);
+});
