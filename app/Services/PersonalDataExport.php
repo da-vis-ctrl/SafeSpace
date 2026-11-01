@@ -8,6 +8,7 @@ use App\Models\Reaction;
 use App\Models\Report;
 use App\Models\Room;
 use App\Models\User;
+use App\Support\Moods; // NEW: turns mood numbers and feeling keys into words
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -56,9 +57,15 @@ class PersonalDataExport
                 'withdrawn_at' => $this->date($c->withdrawn_at),
             ])->values(),
 
+            // NEW: the mood word and the feelings, written as words a student can read.
             'mood_entries' => $user->moodEntries()->orderBy('entry_date')->get()->map(fn ($m) => [
                 'date' => $this->date($m->entry_date),
                 'mood' => $m->mood,
+                'mood_label' => Moods::level($m->mood)['label'],
+                'feelings' => collect($m->feelings ?? [])
+                    ->map(fn ($key) => Moods::FEELINGS[$key] ?? $key)
+                    ->values()
+                    ->all(),
                 'note' => $m->note,
             ])->values(),
 
