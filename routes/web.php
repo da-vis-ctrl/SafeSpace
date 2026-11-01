@@ -41,4 +41,5 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');
     Route::get('/settings', [AccountSettingsController::class, 'show'])->name('settings.show');
     Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
+    Route::post('/settings/recovery-codes', [AccountSettingsController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1')->name('settings.recovery-codes');
 });

@@ -34,4 +34,19 @@ class AccountSettingsController extends Controller
         return redirect()->route('settings.show')
             ->with('status', 'Your password has been changed. Any other devices have been signed out.');
     }
+
+    /** Replace ALL recovery codes. The new ones are shown once, on the Step 3.2 page. */
+    public function regenerateRecoveryCodes(Request $request, RecoveryCodes $recoveryCodes): RedirectResponse
+    {
+        // Own error bag, so a mistake shows under THIS form only, not the password form.
+        $request->validateWithBag('recoveryCodes', [
+            'current_password' => ['required', 'current_password'],
+        ], [
+            'current_password.current_password' => "That isn't your current password.",
+        ]);
+
+        $request->session()->flash('recovery_codes', $recoveryCodes->regenerate($request->user()));
+
+        return redirect()->route('recovery-codes.show');
+    }
 }
