@@ -26,6 +26,8 @@
         .brand { font-weight: 700; color: var(--green); text-decoration: none; font-size: 1.2rem; }
         .top-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
         .top-nav form { display: inline; margin: 0; }
+        .help-link { color: var(--danger); font-weight: 600; }
+        .help-link:hover { color: var(--danger-dark); }
 
         /* Profile button and side drawer */
         .profile-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--green-soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px 4px 4px; font: inherit; color: var(--ink); cursor: pointer; }
@@ -59,11 +61,18 @@
         .card-danger h2 { color: var(--danger); }
 
         label { display: block; font-weight: 500; margin-top: 16px; }
+        .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+        .check input { margin-top: 5px; }
         input[type=text], input[type=password], textarea, select {
             width: 100%; padding: 10px 12px; border: 1px solid var(--field); border-radius: 6px;
             font: inherit; margin-top: 4px; background: #fff; color: var(--ink);
         }
         [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+
+        /* Show/Hide password (added by script) */
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 72px; }
+        .pw-toggle { position: absolute; right: 6px; top: calc(50% + 2px); transform: translateY(-50%); background: none; border: 0; color: var(--green); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; padding: 6px 8px; }
 
         .btn { display: inline-block; background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; cursor: pointer; text-decoration: none; margin-top: 16px; }
         .btn:hover { background: var(--green-dark); color: #fff; }
@@ -72,13 +81,21 @@
         .btn-danger { background: var(--danger); }
         .btn-danger:hover { background: var(--danger-dark); }
         .btn-link { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline; cursor: pointer; font: inherit; }
+        .copy-btn { background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 6px; padding: 4px 12px; font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+        .copy-btn:hover { background: var(--green-soft); }
 
         .error { color: var(--danger); font-size: .92rem; margin: 6px 0 0; }
         .hint { color: var(--muted); font-size: .92rem; margin: 4px 0 0; }
         .alias { font-size: 1.6rem; font-weight: 700; color: var(--green); margin: 4px 0; }
         .alias-box { border: 2px solid var(--green); background: var(--green-soft); border-radius: 8px; padding: 12px; font-size: 1.4rem; font-weight: 700; text-align: center; margin: 8px 0; }
+        .alias-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .alias-box .hint { font-size: .9rem; font-weight: 400; margin-top: 6px; }
         .codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; }
         .codes li { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+        .contacts { list-style: none; padding: 0; margin: 0; }
+        .contacts li { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+        .contacts li + li { margin-top: 8px; }
+
         .back { display: inline-block; margin-bottom: 12px; }
         .settings-list { list-style: none; margin: 16px 0 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
         .settings-list li + li { border-top: 1px solid var(--line); }
@@ -108,6 +125,7 @@
         <div class="bar">
             <a class="brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
             <div class="top-nav">
+                <a class="help-link" href="{{ route('help') }}">Get help now</a>
                 @auth
                     <button type="button" class="profile-btn" id="profile-toggle" aria-expanded="false" aria-controls="profile-menu">
                         <span class="avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->alias, 0, 1)) }}</span>
@@ -169,9 +187,11 @@
                             <li><a href="{{ route('settings.password.edit') }}">Password</a></li>
                             <li><a href="{{ route('settings.recovery-codes.edit') }}">Recovery codes</a></li>
                             <li><a href="{{ route('settings.export.edit') }}">Download my data</a></li>
-                            <li><a href="{{ route('settings.delete') }}">Delete my account</a></li>  
+                            <li><a href="{{ route('settings.delete') }}">Delete my account</a></li>
                         </ul>
                     </li>
+
+                    <li><a href="{{ route('help') }}">Get help now</a></li>
                 </ul>
             </nav>
 
@@ -196,6 +216,7 @@
             <strong>{{ config('app.name') }} is not an emergency service.</strong>
             If you are in immediate danger or thinking about harming yourself, please contact emergency help right away.
             <em>Verified contacts will be added after confirmation with the university counselling office.</em>
+            <a href="{{ route('help') }}">Get help now</a>
         </div>
     </footer>
 
@@ -231,7 +252,6 @@
                 if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
             });
 
-            // "Settings ▾": the arrow shows or hides the options; the word opens the page.
             drawer.querySelectorAll('[data-expand]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     var list = document.getElementById(button.getAttribute('aria-controls'));
@@ -240,11 +260,60 @@
                     list.hidden = isOpen;
                 });
             });
+        })();
 
-            // Already on Settings? Close the drawer so the chosen section is visible.
-            drawer.querySelectorAll('.submenu a').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    if (new URL(link.href).pathname === location.pathname) closeDrawer();
+        // Show/Hide on every password box, and Copy buttons.
+        // Created by script, so without JavaScript they simply don't appear.
+        (function () {
+            document.querySelectorAll('input[type="password"]').forEach(function (input) {
+                var wrap = document.createElement('div');
+                wrap.className = 'pw-wrap';
+                input.parentNode.insertBefore(wrap, input);
+                wrap.appendChild(input);
+
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'pw-toggle';
+                button.textContent = 'Show';
+                button.setAttribute('aria-label', 'Show password');
+                button.setAttribute('aria-pressed', 'false');
+                button.addEventListener('click', function () {
+                    var showing = input.type === 'text';
+                    input.type = showing ? 'password' : 'text';
+                    button.textContent = showing ? 'Show' : 'Hide';
+                    button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+                    button.setAttribute('aria-pressed', String(!showing));
+                });
+                wrap.appendChild(button);
+            });
+
+            function fallbackCopy(text) {
+                // Older method that also works on plain http:// sites like safespace.test
+                var area = document.createElement('textarea');
+                area.value = text;
+                area.setAttribute('readonly', '');
+                area.style.position = 'absolute';
+                area.style.left = '-9999px';
+                document.body.appendChild(area);
+                area.select();
+                var ok = document.execCommand('copy');
+                document.body.removeChild(area);
+                return ok;
+            }
+
+            document.querySelectorAll('[data-copy]').forEach(function (button) {
+                button.hidden = false;
+                button.addEventListener('click', function () {
+                    var text = button.getAttribute('data-copy');
+                    var done = function () {
+                        button.textContent = 'Copied';
+                        setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+                    };
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); });
+                    } else if (fallbackCopy(text)) {
+                        done();
+                    }
                 });
             });
         })();

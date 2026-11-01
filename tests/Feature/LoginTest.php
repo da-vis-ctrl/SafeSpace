@@ -89,11 +89,11 @@ it('does not lock other students out when one alias is attacked', function () {
     $this->assertAuthenticatedAs($other);
 });
 
-it('logs out only with the button, never with a plain link', function () {
+it('logs out only with the button; a plain link just goes home', function () {
     $student = studentWithPassword();
 
-    $this->actingAs($student)->get('/logout')->assertStatus(405); // 405 = "wrong method"
-    $this->assertAuthenticatedAs($student);
+    $this->actingAs($student)->get('/logout')->assertRedirect('/');
+    $this->assertAuthenticatedAs($student); // a link must never log anyone out
 
     $this->post('/logout')->assertRedirect('/');
     $this->assertGuest();

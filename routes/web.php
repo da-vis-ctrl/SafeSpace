@@ -6,12 +6,17 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecoverAccountController;
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AccountDeletionController;
+use App\Http\Controllers\HelpController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
 Route::view('/', 'home')->name('home');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::get('/help', HelpController::class)->name('help');
+
+// Typing /logout in the address bar just goes home. It never logs anyone out (only the button does).
+Route::get('/logout', fn () => redirect()->route('home'));
 
 // Guests only (logged-in users are sent to their dashboard instead)
 Route::middleware('guest')->group(function () {
