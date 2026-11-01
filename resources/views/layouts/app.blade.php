@@ -127,7 +127,8 @@
             .profile-btn { padding: 2px; }
             .avatar { width: 36px; height: 36px; }    /* bigger, easier to tap */
         }
-    </style>
+       </style>
+    @stack('styles')
 </head>
 <body>
     <a class="skip" href="#main">Skip to main content</a>

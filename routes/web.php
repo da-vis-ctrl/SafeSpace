@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RecoverAccountController;
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\MoodController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -40,6 +41,8 @@ Route::middleware('guest')->group(function () {
 // Logged-in users only
 Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/mood', [MoodController::class, 'index'])->name('mood.index');
+    Route::post('/mood', [MoodController::class, 'store'])->middleware('throttle:20,1')->name('mood.store');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
