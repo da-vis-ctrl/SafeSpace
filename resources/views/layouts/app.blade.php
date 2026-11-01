@@ -165,7 +165,7 @@
                                     aria-expanded="{{ $onSettings ? 'true' : 'false' }}" aria-label="Show settings options">&#9662;</button>
                         </div>
                         <ul class="submenu" id="settings-sub" @unless ($onSettings) hidden @endunless>
-                            <li><a href="{{ route('settings.alias.edit') }}">Your alias</a></li>
+                            <li><a href="{{ route('settings.alias.edit') }}">Change alias</a></li>
                             <li><a href="{{ route('settings.password.edit') }}">Password</a></li>
                             <li><a href="{{ route('settings.recovery-codes.edit') }}">Recovery codes</a></li>
                             <li><a href="{{ route('settings.export.edit') }}">Download my data</a></li>

@@ -71,3 +71,12 @@ it('slows down password guessing through the recovery-codes form', function () {
     $this->post('/settings/recovery-codes', ['current_password' => 'wrong-guess-11'])
         ->assertStatus(429);
 });
+it('says "none left" rather than "running low" when every code is used', function () {
+    $student = codesStudent(); // has no codes yet
+
+    $this->actingAs($student)->get('/settings')
+        ->assertSee('None left')
+        ->assertDontSee('running low');
+
+    $this->get('/settings/recovery-codes')->assertSee('You have no recovery codes left');
+});

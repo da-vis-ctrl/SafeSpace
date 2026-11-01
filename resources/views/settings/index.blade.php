@@ -9,10 +9,10 @@
 <ul class="settings-list">
     <li>
         <a href="{{ route('settings.alias.edit') }}">
-            <span><span class="what">Your alias</span><span class="detail">Currently {{ $user->alias }}</span></span>
+            <span><span class="what">Change alias</span><span class="detail">Currently {{ $user->alias }}</span></span>
             <span class="go" aria-hidden="true">&rsaquo;</span>
         </a>
-    </li>
+    </li>  
     <li>
         <a href="{{ route('settings.password.edit') }}">
             <span><span class="what">Change password</span><span class="detail">Needs your current password</span></span>
@@ -23,9 +23,13 @@
         <a href="{{ route('settings.recovery-codes.edit') }}">
             <span>
                 <span class="what">Recovery codes</span>
-                <span class="detail">
-                    {{ $codesLeft }} unused {{ \Illuminate\Support\Str::plural('code', $codesLeft) }}@if ($codesLeft <= 2) · You're running low @endif
-                </span>
+                     <span class="detail">
+                    @if ($codesLeft === 0)
+                        None left · Create new ones so you can always get back in
+                    @else
+                        {{ $codesLeft }} unused {{ \Illuminate\Support\Str::plural('code', $codesLeft) }}@if ($codesLeft <= 2) · You're running low @endif
+                    @endif
+                </span> 
             </span>
             <span class="go" aria-hidden="true">&rsaquo;</span>
         </a>

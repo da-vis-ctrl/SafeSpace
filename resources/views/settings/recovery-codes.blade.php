@@ -9,11 +9,15 @@
     <h1>Recovery codes</h1>
     <p>You have <strong>{{ $codesLeft }}</strong> unused recovery {{ \Illuminate\Support\Str::plural('code', $codesLeft) }}.</p>
 
-    @if ($codesLeft <= 2)
+    @if ($codesLeft === 0)
+        <div class="notice" role="status">
+            You have no recovery codes left. Create new ones now, or you won't be able to get back in if you forget your password.
+        </div>
+    @elseif ($codesLeft <= 2)
         <div class="notice" role="status">
             You're running low. Create new codes so you can still get back in if you forget your password.
         </div>
-    @endif
+    @endif 
 
     <p>Creating new codes makes <strong>all</strong> your old codes stop working. You'll see the new ones once.</p>
 

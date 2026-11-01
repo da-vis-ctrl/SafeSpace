@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Your alias')
+@section('title', 'Change alias')
 
 @section('content')
 <a class="back" href="{{ route('settings.show') }}">&larr; Settings</a>
 
 <div class="card">
-    <h1>Your alias</h1>
+    <h1>Change Your alias</h1>
     <p>Current alias: <strong>{{ $user->alias }}</strong></p>
     <p>Suggested new alias:</p>
     <div class="alias-box">{{ $suggestedAlias }}</div>
