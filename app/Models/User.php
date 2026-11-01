@@ -25,6 +25,11 @@ class User extends Authenticatable
 
     /** Never included when a user is turned into an array or JSON. */
     protected $hidden = ['password', 'remember_token'];
+    
+    /** Match the database default, so a brand-new account knows it is a student straight away. */
+    protected $attributes = [
+        'role' => 'student',
+    ];
 
     /** Only public_id gets a random ULID; the internal id stays a normal number. */
     public function uniqueIds(): array

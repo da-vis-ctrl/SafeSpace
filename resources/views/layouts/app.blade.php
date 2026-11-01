@@ -130,7 +130,7 @@
                 <span class="avatar" aria-hidden="true">{{ strtoupper(substr($me->alias, 0, 1)) }}</span>
                 <div>
                     <strong>{{ $me->alias }}</strong>
-                    <div class="muted">{{ $me->role->label() }}</div>
+                    <div class="muted">{{ $me->role?->label() }}</div>
                 </div>
                 <button type="button" class="drawer-close" data-close aria-label="Close menu">&times;</button>
             </div>
