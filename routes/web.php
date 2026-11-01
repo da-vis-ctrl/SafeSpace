@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RecoveryCodeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecoverAccountController;
 use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\AccountDeletionController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -45,4 +46,5 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/settings/alias/suggest', [AccountSettingsController::class, 'suggestAlias'])->middleware('throttle:20,1')->name('settings.alias.suggest');
     Route::put('/settings/alias', [AccountSettingsController::class, 'updateAlias'])->middleware('throttle:10,1')->name('settings.alias');
     Route::post('/settings/export', [AccountSettingsController::class, 'exportData'])->middleware('throttle:5,1')->name('settings.export');
+    Route::delete('/settings/account', [AccountDeletionController::class, 'destroy'])->middleware('throttle:5,1')->name('settings.account.destroy');
 });

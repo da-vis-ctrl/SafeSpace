@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Comment;
+use App\Models\Post;
+use App\Models\Report;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Permanently removes a student and everything that belongs to them.
+ * Most of it goes through the cascade rules set up in the Milestone 2 migrations.
+ *
+ * NEEDS CONFIRMATION (ethics office): whether consent records must be kept after
+ * deletion. Currently they are deleted with the account.
+ */
+class AccountDeletion
+{
+    public function delete(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            // Reports by OTHER students about this student's posts and comments would
+            // point at nothing once those are gone, so remove them first.
+            $postIds = $user->posts()->pluck('id');
+            $commentIds = Comment::where('user_id', $user->id)
+                ->orWhereIn('post_id', $postIds) // comments on this student's posts go too
+                ->pluck('id');
+
+            Report::where(function ($q) use ($postIds) {
+                $q->where('reportable_type', (new Post)->getMorphClass())->whereIn('reportable_id', $postIds);
+            })->orWhere(function ($q) use ($commentIds) {
+                $q->where('reportable_type', (new Comment)->getMorphClass())->whereIn('reportable_id', $commentIds);
+            })->delete();
+
+            // Sign out every device.
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            // Cascades remove identity, consents, recovery codes, moods, journals,
+            // posts, comments, reactions, reports made, counselling requests and safety events.
+            $user->delete();
+        });
+    }
+}

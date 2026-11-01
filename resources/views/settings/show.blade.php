@@ -123,4 +123,38 @@
         <p><button class="btn" type="submit">Download my data</button></p>
     </form>
 </div>
+<div class="card" style="margin-top:16px; border-color:#b42318">
+    <h2 style="color:#b42318">Delete my account</h2>
+
+    @if ($user->hasRole(\App\Enums\Role::Student, \App\Enums\Role::PeerSupporter))
+        <p>This permanently deletes your account and <strong>everything</strong> in it: mood check-ins,
+           journal, posts, comments, reactions and counselling requests. <strong>It cannot be undone.</strong></p>
+        <p>Want to keep a copy first? Use <strong>Download my data</strong> above.</p>
+
+        <form method="POST" action="{{ route('settings.account.destroy') }}">
+            @csrf
+            @method('DELETE')
+
+            <p>
+                <label for="delete_current_password">Current password</label><br>
+                <input id="delete_current_password" name="current_password" type="password" autocomplete="current-password" required>
+            </p>
+            @error('current_password', 'delete')
+                <p style="color:#b42318">{{ $message }}</p>
+            @enderror
+
+            <p>
+                <label for="delete_confirm">Type DELETE to confirm</label><br>
+                <input id="delete_confirm" name="confirm" type="text" autocomplete="off" required>
+            </p>
+            @error('confirm', 'delete')
+                <p style="color:#b42318">{{ $message }}</p>
+            @enderror
+
+            <p><button class="btn" type="submit" style="background:#b42318">Delete my account forever</button></p>
+        </form>
+    @else
+        <p>Staff accounts are closed by an administrator, so that your duties can be handed over first.</p>
+    @endif
+</div>
 @endsection
