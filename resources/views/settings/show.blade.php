@@ -5,7 +5,44 @@
 @section('content')
 <div class="card">
     <h1>Settings</h1>
-    <p>Alias: <strong>{{ $user->alias }}</strong> · Account type: {{ $user->role->label() }}</p>
+    <p>Account type: {{ $user->role->label() }}</p>
+</div>
+
+<div class="card" style="margin-top:16px">
+    <h2>Your alias</h2>
+    <p>Current alias: <strong>{{ $user->alias }}</strong></p>
+    <p>Suggested new alias:</p>
+    <div style="border:2px solid var(--green); border-radius:8px; padding:10px; font-size:1.3rem; font-weight:bold; text-align:center">
+        {{ $suggestedAlias }}
+    </div>
+
+    <form method="POST" action="{{ route('settings.alias.suggest') }}" style="margin-top:8px">
+        @csrf
+        <button type="submit" style="background:none; border:0; padding:0; color:var(--green); font:inherit; text-decoration:underline; cursor:pointer">Suggest a different one</button>
+    </form>
+
+    <div class="notice" style="margin-top:12px">
+        Your old posts and comments will show your new alias. Changing your alias does
+        <strong>not</strong> hide which posts are yours.
+    </div>
+
+    <form method="POST" action="{{ route('settings.alias') }}">
+        @csrf
+        @method('PUT')
+
+        <p>
+            <label for="alias_current_password">Current password</label><br>
+            <input id="alias_current_password" name="current_password" type="password" autocomplete="current-password" required>
+        </p>
+        @error('current_password', 'alias')
+            <p style="color:#b42318">{{ $message }}</p>
+        @enderror
+        @error('alias', 'alias')
+            <p style="color:#b42318">{{ $message }}</p>
+        @enderror
+
+        <p><button class="btn" type="submit">Change my alias</button></p>
+    </form>
 </div>
 
 <div class="card" style="margin-top:16px">

@@ -42,4 +42,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/settings', [AccountSettingsController::class, 'show'])->name('settings.show');
     Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
     Route::post('/settings/recovery-codes', [AccountSettingsController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1')->name('settings.recovery-codes');
+    Route::post('/settings/alias/suggest', [AccountSettingsController::class, 'suggestAlias'])->middleware('throttle:20,1')->name('settings.alias.suggest');
+    Route::put('/settings/alias', [AccountSettingsController::class, 'updateAlias'])->middleware('throttle:10,1')->name('settings.alias');
+
 });
