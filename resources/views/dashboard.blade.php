@@ -5,14 +5,20 @@
 @section('content')
 <div class="card">
     <h1>Welcome, {{ auth()->user()->alias }}</h1>
-    <p>This is your private space. Your journal and the community rooms will appear here soon.</p>
+    <p>This is your private space. The community rooms will appear here soon.</p>
 </div>
 
-@if (\App\Support\Moods::allowedFor(auth()->user()))
+@if (\App\Support\StudentArea::allows(auth()->user()))
     <div class="card">
         <h2>How are you today?</h2>
         <p>A quick check-in helps you notice patterns over time. Only you can see it.</p>
         <a class="btn" href="{{ route('mood.index') }}">Check in</a>
+    </div>
+
+    <div class="card">
+        <h2>Your journal</h2>
+        <p>A private place to write things down. Only you can see it.</p>
+        <a class="btn" href="{{ route('journal.index') }}">Open journal</a>
     </div>
 @endif
 

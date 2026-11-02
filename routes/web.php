@@ -8,6 +8,7 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\MoodController;
+use App\Http\Controllers\JournalController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -43,6 +44,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/mood', [MoodController::class, 'index'])->name('mood.index');
     Route::post('/mood', [MoodController::class, 'store'])->middleware('throttle:20,1')->name('mood.store');
+    // Private journal (owner only). Addresses use the random public_id, never the internal number.
+    Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
+    Route::get('/journal/new', [JournalController::class, 'create'])->name('journal.create');
+    Route::post('/journal', [JournalController::class, 'store'])->middleware('throttle:30,1')->name('journal.store');
+    Route::get('/journal/{journalEntry}', [JournalController::class, 'show'])->name('journal.show');
+    Route::get('/journal/{journalEntry}/edit', [JournalController::class, 'edit'])->name('journal.edit');
+    Route::put('/journal/{journalEntry}', [JournalController::class, 'update'])->middleware('throttle:30,1')->name('journal.update');
+    Route::delete('/journal/{journalEntry}', [JournalController::class, 'destroy'])->middleware('throttle:10,1')->name('journal.destroy');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
