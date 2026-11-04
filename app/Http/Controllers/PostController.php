@@ -34,9 +34,15 @@ class PostController extends Controller
             ->oldest()
             ->get();
 
+        // PRIVACY: counts only, plus which ones THIS reader gave (so they can undo them).
+        $reactionCounts = $post->reactions()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+        $myReactions = $post->reactions()->where('user_id', $me->id)->pluck('type')->all();
+
         return view('posts.show', [
             'post' => $post,
             'comments' => $comments,
+            'reactionCounts' => $reactionCounts,
+            'myReactions' => $myReactions,
             'canReply' => StudentArea::allows($me) && $me->can('reply', $post),
         ]);
     }

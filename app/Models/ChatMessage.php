@@ -34,7 +34,7 @@ class ChatMessage extends Model
 
     protected function casts(): array
     {
-        return ['body' => 'encrypted', 'is_seed' => 'boolean'];
+        return ['body' => 'encrypted', 'is_seed' => 'boolean', 'is_removed' => 'boolean'];
     }
 
     public function conversation(): BelongsTo

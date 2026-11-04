@@ -13,7 +13,11 @@
         @endif
         <li class="bubble {{ $mine ? 'mine' : 'theirs' }}" id="m-{{ $message->public_id }}" @if ($loop->last) data-last="1" @endif>
             <div class="who">{{ $mine ? 'You' : $message->sender->alias }}, {{ $message->created_at->format('g:i a') }}</div>
-            <div class="text">{{ $message->body }}</div>
+            @if ($message->is_removed)
+                <div class="text muted"><em>This message was removed by a moderator.</em></div>
+            @else
+                <div class="text">{{ $message->body }}</div>
+            @endif
             @if ($flagged)
                 <div class="bubble-flag">
                     @if ($mine)
@@ -23,7 +27,7 @@
                     @endif
                 </div>
             @endif
-            @if (! $mine)
+            @if (! $mine && ! $message->is_removed)
                 @includeIf('posts.partials.report', ['item' => $message, 'type' => 'chat_message', 'compact' => true])
             @endif
         </li>

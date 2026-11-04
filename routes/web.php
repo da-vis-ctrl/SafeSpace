@@ -26,6 +26,9 @@ use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\HelpDirectoryController;
+use App\Http\Controllers\Moderation\QueueController as ModerationQueueController;
+use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Admin\CampusController as AdminCampusController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
@@ -83,6 +86,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->middleware('throttle:10,1')->name('posts.destroy');
     Route::post('/posts/{post}/replies', [CommentController::class, 'store'])->middleware('throttle:20,1')->name('comments.store');
     Route::delete('/replies/{comment}', [CommentController::class, 'destroy'])->middleware('throttle:20,1')->name('comments.destroy');
+    Route::post('/posts/{post}/reactions', [ReactionController::class, 'toggle'])->middleware('throttle:60,1')->name('reactions.toggle');
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1')->name('reports.store');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     // Counselling requests (student side). CONFIDENTIAL: the student and the assigned counsellor only.
@@ -136,7 +141,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/profiles', [ProfileVerificationController::class, 'index'])->name('counsellor.profiles');
         Route::put('/profiles/{supporterProfile}', [ProfileVerificationController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.profiles.update');
     });
-    Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
+    // Moderation: reported items only.
+    Route::middleware('role:moderator')->prefix('moderation')->group(function () {
+        Route::get('/', [ModerationQueueController::class, 'index'])->name('moderation.home');
+        Route::post('/decisions', [ModerationQueueController::class, 'decide'])->middleware('throttle:60,1')->name('moderation.decide');
+        Route::post('/posts/{post}/restore', [ModerationQueueController::class, 'restore'])->middleware('throttle:30,1')->name('moderation.restore');
+    });
     // Admin area: accounts and settings, never private content.
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('admin.home');

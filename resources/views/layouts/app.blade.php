@@ -268,6 +268,14 @@
         .bubble-flag { margin-top: 6px; font-size: .85rem; color: var(--danger); }
         .day { text-align: center; color: var(--muted); font-size: .82rem; margin: 10px 0 2px; }
 
+        /* Supportive reactions */
+        .reaction { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }
+        button.reaction:hover { border-color: var(--green); }
+        .reaction svg { width: 17px; height: 17px; color: var(--green); }
+        .reaction strong { font-weight: 700; }
+        .reaction.on { background: var(--green-soft); border-color: var(--green); }
+        .reaction.on svg { fill: var(--green); }
+
         .notice { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; font-size: .95rem; margin-top: 12px; }
         .status { background: var(--green-soft); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
         .danger-box { background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 12px 16px; border-radius: 6px; }
