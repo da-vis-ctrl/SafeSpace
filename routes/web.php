@@ -69,7 +69,7 @@ Route::middleware('guest')->group(function () {
 
 // Logged-in users only
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', \App\Http\Controllers\DashboardController::class)->name('dashboard');
     Route::get('/mood', [MoodController::class, 'index'])->name('mood.index');
     Route::get('/mood/year', [MoodController::class, 'year'])->name('mood.year');
     Route::post('/mood', [MoodController::class, 'store'])->middleware('throttle:20,1')->name('mood.store');

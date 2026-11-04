@@ -71,7 +71,9 @@ class MoodController extends Controller
             $isUpdate = true;
         }
 
-        return redirect()->route('mood.index')->with('status', $isUpdate
+        $back = $request->input('from') === 'dashboard' ? 'dashboard' : 'mood.index';
+
+        return redirect()->route($back)->with('status', $isUpdate
             ? "Today's check-in has been updated."
             : 'Thanks for checking in today.');
     }
