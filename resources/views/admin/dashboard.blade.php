@@ -4,7 +4,7 @@
 
 @section('content')
 <h1>Admin area</h1>
-<p class="muted">Accounts and settings. Admins can't see journals, chats, mood check-ins or counselling conversations.</p>
+<p class="muted">Accounts and settings. Admins can't see journals, chats, individual mood check-ins or counselling conversations.</p>
 
 <ul class="settings-list">
     <li>

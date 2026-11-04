@@ -49,6 +49,8 @@ class DatabaseSeeder extends Seeder
             SafetyTermSeeder::class,
             PeerSupportSeeder::class,
             EventSeeder::class,
+            QuestionSeeder::class,
+            InsightsDemoSeeder::class,
         ]);  
     }
 }

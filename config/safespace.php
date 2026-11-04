@@ -54,7 +54,7 @@ return [
     ],
       // Safety routing. PRIVACY: journals are deliberately NOT in this list and must never be.
     'safety' => [
-        'screened_sources' => ['post', 'comment', 'support_request', 'chat_message'],
+        'screened_sources' => ['post', 'comment', 'support_request', 'chat_message', 'counsellor_question'],
         'languages' => ['en', 'sw', 'sheng'],
         // PLACEHOLDER (Gate C): from this level up, a post, reply or chat message is held back
         // and a counsellor is alerted. The counselling office decides the final threshold.
@@ -152,6 +152,20 @@ return [
     ],
 
     // Quick exit sends the page here instantly. A neutral, everyday website.
+    // "Ask a counsellor" board. PLACEHOLDERS until the counselling office confirms them.
+    'questions' => [
+        'max_pending_per_student' => 3,
+        'min_length' => 15,
+        'max_length' => 1500,
+    ],
+
+    // Anonymous insights for admins. Any group smaller than this is never shown, so no
+    // number can point back to a few identifiable students (NEEDS CONFIRMATION: DPIA).
+    'insights' => [
+        'min_group_size' => 10,
+        'weeks' => 12,
+    ],
+
     // Installable app. The home-screen name can be made more discreet if the counselling
     // office prefers (NEEDS CONFIRMATION). The service worker never stores pages, only
     // fonts, icons and the offline notice, so nothing private is kept on the phone.

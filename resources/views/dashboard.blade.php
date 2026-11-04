@@ -158,7 +158,16 @@
             </a>
         </li>
     @endif
-    <li>
+    @if (Route::has('questions.index'))
+        <li>
+            <a class="tile" href="{{ route('questions.index') }}">
+                <span class="ic accent">{!! $icon('M9.1 9a3 3 0 1 1 4.2 2.7c-.8.4-1.3 1.1-1.3 2v.3M12 17.5h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z') !!}</span>
+                <strong>{{ __('Ask a counsellor') }}</strong>
+                <span class="s">{{ __('Anonymous questions, answered for everyone') }}</span>
+            </a>
+        </li>
+    @endif
+    <li style="grid-column: 1 / -1">
         <a class="tile" href="{{ route('help') }}">
             <span class="ic" style="background: var(--danger-soft); color: var(--danger)">{!! $icon('M12 8v5M12 16h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z') !!}</span>
             <strong>{{ __('Get help now') }}</strong>

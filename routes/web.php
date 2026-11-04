@@ -37,6 +37,10 @@ use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Settings\PreferencesController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PwaController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\Counsellor\QuestionAnswerController;
+use App\Http\Controllers\Settings\DataAccessController;
+use App\Http\Controllers\Admin\InsightsController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -115,6 +119,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/counselling/{supportRequest}/messages', [CounsellingController::class, 'message'])->middleware('throttle:20,1')->name('counselling.message');
     Route::post('/counselling/{supportRequest}/cancel', [CounsellingController::class, 'cancel'])->middleware('throttle:10,1')->name('counselling.cancel');
 
+    // Ask a counsellor (anonymous questions, answered publicly)
+    Route::get('/ask', [QuestionController::class, 'index'])->name('questions.index');
+    Route::get('/ask/new', [QuestionController::class, 'create'])->name('questions.create');
+    Route::post('/ask', [QuestionController::class, 'store'])->middleware('throttle:5,1')->name('questions.store');
+    Route::get('/ask/{question}', [QuestionController::class, 'show'])->name('questions.show');
+    Route::delete('/ask/{question}', [QuestionController::class, 'destroy'])->middleware('throttle:10,1')->name('questions.destroy');
+
     // Peer supporters and mentors
     Route::get('/peer-support', [PeerApplicationController::class, 'show'])->name('peer.apply');
     Route::post('/peer-support', [PeerApplicationController::class, 'store'])->middleware('throttle:5,1')->name('peer.apply.store');
@@ -153,6 +164,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
         Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');
         Route::get('/chat-alerts/{safetyEvent}', [ChatAlertController::class, 'show'])->name('counsellor.chat-alerts.show');
+        Route::get('/questions', [QuestionAnswerController::class, 'index'])->name('questions.answer.index');
+        Route::get('/questions/{question}', [QuestionAnswerController::class, 'edit'])->name('questions.answer.edit');
+        Route::put('/questions/{question}', [QuestionAnswerController::class, 'update'])->middleware('throttle:30,1')->name('questions.answer.update');
         Route::get('/applications', [CounsellorPeerApplicationController::class, 'index'])->name('counsellor.applications');
         Route::put('/applications/{peerApplication}', [CounsellorPeerApplicationController::class, 'decide'])->middleware('throttle:30,1')->name('counsellor.applications.decide');
         Route::get('/profiles', [ProfileVerificationController::class, 'index'])->name('counsellor.profiles');
@@ -167,6 +181,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Admin area: accounts and settings, never private content.
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('admin.home');
+        Route::get('/insights', InsightsController::class)->name('admin.insights');
         Route::get('/resources', [AdminResourceController::class, 'index'])->name('admin.resources.index');
         Route::get('/resources/new', [AdminResourceController::class, 'create'])->name('admin.resources.create');
         Route::post('/resources', [AdminResourceController::class, 'store'])->middleware('throttle:30,1')->name('admin.resources.store');
@@ -192,4 +207,5 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/settings/appearance', [PreferencesController::class, 'updateAppearance'])->middleware('throttle:20,1')->name('settings.appearance');
     Route::get('/settings/campus', [PreferencesController::class, 'editCampus'])->name('settings.campus.edit');
     Route::put('/settings/campus', [PreferencesController::class, 'updateCampus'])->middleware('throttle:20,1')->name('settings.campus');
+    Route::get('/settings/data-access', DataAccessController::class)->name('settings.data-access');
 });

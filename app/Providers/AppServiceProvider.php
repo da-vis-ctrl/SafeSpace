@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
             'comment' => Comment::class,
             'support_request' => SupportRequest::class,
             'chat_message' => ChatMessage::class,
+            'counsellor_question' => \App\Models\CounsellorQuestion::class,
         ]);
     }
 }

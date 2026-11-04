@@ -32,12 +32,13 @@
         @foreach ($alerts as $alert)
             @php
                 $source = $alert->source;
-                $where = ['post' => 'Room post', 'comment' => 'Room reply', 'support_request' => 'Counselling request', 'chat_message' => 'Peer chat message'][$alert->source_type] ?? 'Content';
+                $where = ['post' => 'Room post', 'comment' => 'Room reply', 'support_request' => 'Counselling request', 'chat_message' => 'Peer chat message', 'counsellor_question' => 'Ask a counsellor question'][$alert->source_type] ?? 'Content';
                 $link = null;
                 if ($source && $alert->source_type === 'post') $link = route('posts.show', $source);
                 if ($source && $alert->source_type === 'comment' && $source->post) $link = route('posts.show', $source->post) . '#reply-' . $source->public_id;
                 if ($source && $alert->source_type === 'support_request' && auth()->user()->can('view', $source)) $link = route('counselling.show', $source);
                 if ($source && $alert->source_type === 'chat_message' && Route::has('counsellor.chat-alerts.show')) $link = route('counsellor.chat-alerts.show', $alert);
+                if ($source && $alert->source_type === 'counsellor_question' && Route::has('questions.answer.edit')) $link = route('questions.answer.edit', $source);
                 $held = $source && in_array($alert->source_type, ['post', 'comment'], true) && $source->status === 'held';
             @endphp
             <li class="alert-row">

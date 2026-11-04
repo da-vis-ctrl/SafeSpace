@@ -1,6 +1,7 @@
 @php
     $pendingApplications = \App\Models\PeerApplication::where('status', 'pending')->count();
     $unverifiedProfiles = \App\Models\SupporterProfile::where('is_verified', false)->count();
+    $pendingQuestions = \App\Models\CounsellorQuestion::where('status', 'pending')->count();
 @endphp
 <div class="section-head">
     <h2>Peer support</h2>
@@ -29,7 +30,7 @@
     @if (Route::has('questions.answer.index'))
         <li>
             <a href="{{ route('questions.answer.index') }}">
-                <span><span class="what">Ask a counsellor questions</span><span class="detail">Anonymous questions waiting for a public answer</span></span>
+                <span><span class="what">Ask a counsellor questions</span><span class="detail">{{ $pendingQuestions }} anonymous {{ \Illuminate\Support\Str::plural('question', $pendingQuestions) }} waiting for a public answer</span></span>
                 <span class="go" aria-hidden="true">&rsaquo;</span>
             </a>
         </li>

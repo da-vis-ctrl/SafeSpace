@@ -52,6 +52,14 @@
             <span class="go" aria-hidden="true">&rsaquo;</span>
         </a>
     </li>
+    @if (Route::has('settings.data-access'))
+        <li>
+            <a href="{{ route('settings.data-access') }}">
+                <span><span class="what">Who has seen my data</span><span class="detail">Every staff action on your account or content</span></span>
+                <span class="go" aria-hidden="true">&rsaquo;</span>
+            </a>
+        </li>
+    @endif
     <li class="danger">
         <a href="{{ route('settings.delete') }}">
             <span><span class="what">Delete my account</span><span class="detail">Permanently remove your account and data</span></span>

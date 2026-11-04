@@ -412,6 +412,9 @@
                             <li><a href="{{ route('settings.password.edit') }}">Password</a></li>
                             <li><a href="{{ route('settings.recovery-codes.edit') }}">Recovery codes</a></li>
                             <li><a href="{{ route('settings.export.edit') }}">Download my data</a></li>
+                            @if (Route::has('settings.data-access'))
+                                <li><a href="{{ route('settings.data-access') }}">{{ __('Who has seen my data') }}</a></li>
+                            @endif
                             <li><a href="{{ route('settings.delete') }}">Delete my account</a></li>
                         </ul>
                     </li>

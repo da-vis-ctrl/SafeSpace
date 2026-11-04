@@ -136,6 +136,18 @@ class PersonalDataExport
                 ? collect(\App\Models\SafetyPlan::SECTIONS)->mapWithKeys(fn ($s) => [$s => $user->safetyPlan->{$s}])->all()
                 : null,
 
+            'ask_a_counsellor_questions' => \App\Models\CounsellorQuestion::where('user_id', $user->id)->oldest()->get()->map(fn ($q) => [
+                'id' => $q->public_id,
+                'topic' => $q->topic,
+                'your_question' => $q->body,
+                'status' => $q->status,
+                'published_question' => $q->public_question,
+                'answer' => $q->answer,
+                'note_to_you' => $q->note_to_student,
+                'asked_at' => $this->date($q->created_at),
+                'answered_at' => $this->date($q->answered_at),
+            ])->values(),
+
             'peer_supporter_applications' => $user->peerApplications()->get()->map(fn ($a) => [
                 'id' => $a->public_id,
                 'motivation' => $a->motivation,
