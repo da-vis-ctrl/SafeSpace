@@ -20,6 +20,17 @@ class Post extends Model
      */
     protected $fillable = ['title', 'body'];
 
+    protected static function booted(): void
+    {
+        // Reports point at posts and replies by type and number, so remove them with the post.
+        static::deleting(function (Post $post) {
+            Report::where('reportable_type', 'comment')
+                ->whereIn('reportable_id', $post->comments()->pluck('id'))
+                ->delete();
+            Report::where('reportable_type', 'post')->where('reportable_id', $post->id)->delete();
+        });
+    }
+
     public function uniqueIds(): array
     {
         return ['public_id'];

@@ -11,7 +11,7 @@
 
     /* Faces (one choice) */
     .faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .face-box { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 80px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: center; }
+    .face-box { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 80px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: center; }
     .face-box .emoji { font-size: 1.9rem; line-height: 1; }
     .face-box .word { font-size: .8rem; line-height: 1.2; color: var(--muted); }
     .pick input:checked + .face-box { border: 2px solid var(--green); background: var(--green-soft); }
@@ -20,8 +20,8 @@
     /* Feeling chips (many choices) */
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .chips .pick { display: inline-block; }
-    .chip-box { display: inline-block; padding: 8px 14px; border: 1px solid var(--field); border-radius: 999px; background: #fff; font-size: .95rem; }
-    .pick input:checked + .chip-box { background: var(--green); border-color: var(--green); color: #fff; }
+    .chip-box { display: inline-block; padding: 8px 14px; border: 1px solid var(--field); border-radius: 999px; background: var(--surface); font-size: .95rem; }
+    .pick input:checked + .chip-box { background: var(--green); border-color: var(--green); color: var(--on-primary); }
 
     .pick input:focus-visible + .face-box,
     .pick input:focus-visible + .chip-box { outline: 3px solid #f2b84b; outline-offset: 2px; }

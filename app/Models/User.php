@@ -29,6 +29,9 @@ class User extends Authenticatable
     /** Match the database default, so a brand-new account knows it is a student straight away. */
     protected $attributes = [
         'role' => 'student',
+        'theme' => 'forest',
+        'color_mode' => 'auto',
+        'locale' => 'en',
     ];
 
     /** Only public_id gets a random ULID; the internal id stays a normal number. */
@@ -61,6 +64,12 @@ class User extends Authenticatable
     public function isSuspended(): bool
     {
         return $this->status === 'suspended';
+    }
+
+    /** PRIVACY: used only for routing counselling requests and nearby help. Never shown publicly. */
+    public function campus(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
     }
 
     /** PRIVACY: only verification and disclosure code should call this. */

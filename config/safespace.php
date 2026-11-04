@@ -45,5 +45,30 @@ return [
     'safety' => [
         'screened_sources' => ['post', 'comment', 'support_request'],
         'languages' => ['en', 'sw', 'sheng'],
-    ],  
+        // PLACEHOLDER (Gate C): from this level up, a post, reply or chat message is held back
+        // and a counsellor is alerted. The counselling office decides the final threshold.
+        'hold_from_level' => 'HIGH',
+    ],
+
+    // Colour themes a student can choose under Settings > Appearance.
+    'themes' => [
+        'forest' => 'Forest',
+        'ocean' => 'Ocean',
+        'sunset' => 'Sunset',
+        'lavender' => 'Lavender',
+    ],
+    'color_modes' => [
+        'auto' => 'Match my device',
+        'light' => 'Light',
+        'dark' => 'Dark',
+    ],
+
+    // Interface languages. Kiswahili is a BETA translation that still needs checking.
+    'locales' => [
+        'en' => 'English',
+        'sw' => 'Kiswahili (beta)',
+    ],
+
+    // Quick exit sends the page here instantly. A neutral, everyday website.
+    'quick_exit_url' => env('SAFESPACE_QUICK_EXIT_URL', 'https://www.google.com/search?q=weather+nairobi'),
 ];

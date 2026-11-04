@@ -8,6 +8,18 @@
 
 <ul class="settings-list">
     <li>
+        <a href="{{ route('settings.appearance.edit') }}">
+            <span><span class="what">Appearance and language</span><span class="detail">{{ config('safespace.themes.' . $user->theme, 'Forest') }} theme · {{ config('safespace.color_modes.' . $user->color_mode, 'Match my device') }} · {{ config('safespace.locales.' . $user->locale, 'English') }}</span></span>
+            <span class="go" aria-hidden="true">&rsaquo;</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('settings.campus.edit') }}">
+            <span><span class="what">My campus</span><span class="detail">{{ $user->campus?->name ?? 'Not chosen' }} · Never shown to other students</span></span>
+            <span class="go" aria-hidden="true">&rsaquo;</span>
+        </a>
+    </li>
+    <li>
         <a href="{{ route('settings.alias.edit') }}">
             <span><span class="what">Change alias</span><span class="detail">Currently {{ $user->alias }}</span></span>
             <span class="go" aria-hidden="true">&rsaquo;</span>

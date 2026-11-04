@@ -16,6 +16,13 @@ class Comment extends Model
     /** SECURITY: only the body comes from a form; post, author and status are set by the server. */
     protected $fillable = ['body'];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Comment $comment) {
+            Report::where('reportable_type', 'comment')->where('reportable_id', $comment->id)->delete();
+        });
+    }
+
     public function uniqueIds(): array
     {
         return ['public_id'];

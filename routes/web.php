@@ -9,6 +9,10 @@ use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\RoomController;
+use App\Http\Controllers\Settings\PreferencesController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -52,6 +56,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/journal/{journalEntry}/edit', [JournalController::class, 'edit'])->name('journal.edit');
     Route::put('/journal/{journalEntry}', [JournalController::class, 'update'])->middleware('throttle:30,1')->name('journal.update');
     Route::delete('/journal/{journalEntry}', [JournalController::class, 'destroy'])->middleware('throttle:10,1')->name('journal.destroy');
+    // Support rooms. Rooms use their readable slug; posts and replies use the random public_id.
+    Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
+    Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+    Route::get('/rooms/{room}/new', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/rooms/{room}/posts', [PostController::class, 'store'])->middleware('throttle:10,1')->name('posts.store');
+    Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->middleware('throttle:10,1')->name('posts.destroy');
+    Route::post('/posts/{post}/replies', [CommentController::class, 'store'])->middleware('throttle:20,1')->name('comments.store');
+    Route::delete('/replies/{comment}', [CommentController::class, 'destroy'])->middleware('throttle:20,1')->name('comments.destroy');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
@@ -69,4 +82,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/settings/recovery-codes', [AccountSettingsController::class, 'editRecoveryCodes'])->name('settings.recovery-codes.edit');
     Route::get('/settings/export', [AccountSettingsController::class, 'editExport'])->name('settings.export.edit');
     Route::get('/settings/delete', [AccountSettingsController::class, 'confirmDelete'])->name('settings.delete');
+    Route::get('/settings/appearance', [PreferencesController::class, 'editAppearance'])->name('settings.appearance.edit');
+    Route::put('/settings/appearance', [PreferencesController::class, 'updateAppearance'])->middleware('throttle:20,1')->name('settings.appearance');
+    Route::get('/settings/campus', [PreferencesController::class, 'editCampus'])->name('settings.campus.edit');
+    Route::put('/settings/campus', [PreferencesController::class, 'updateCampus'])->middleware('throttle:20,1')->name('settings.campus');
 });

@@ -3,19 +3,35 @@
 namespace App\Policies;
 
 use App\Enums\Role;
+use App\Enums\SafetyLevel;
 use App\Models\Post;
 use App\Models\User;
 
 class PostPolicy
 {
-    /** Visible posts: any logged-in user. Hidden or removed: only the author and moderators. */
+    /**
+     * Visible posts: any logged-in user.
+     * Hidden, removed or held posts: only the author and moderators, plus counsellors
+     * when the safety check flagged the post for a person to look at.
+     */
     public function view(User $user, Post $post): bool
     {
         if ($post->status === 'visible') {
             return true;
         }
 
-        return $this->isAuthor($user, $post) || $user->hasRole(Role::Moderator);
+        if ($this->isAuthor($user, $post) || $user->hasRole(Role::Moderator)) {
+            return true;
+        }
+
+        return $user->hasRole(Role::Counsellor)
+            && SafetyLevel::tryFrom((string) $post->risk_level)?->needsCounsellorReview();
+    }
+
+    /** Replies go only on visible posts. */
+    public function reply(User $user, Post $post): bool
+    {
+        return $post->status === 'visible';
     }
 
     public function update(User $user, Post $post): bool
