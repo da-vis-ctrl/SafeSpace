@@ -66,6 +66,16 @@ class User extends Authenticatable
         return $this->status === 'suspended';
     }
 
+    public function copingItems(): HasMany
+    {
+        return $this->hasMany(CopingItem::class);
+    }
+
+    public function safetyPlan(): HasOne
+    {
+        return $this->hasOne(SafetyPlan::class);
+    }
+
     public function supporterProfile(): HasOne
     {
         return $this->hasOne(SupporterProfile::class);

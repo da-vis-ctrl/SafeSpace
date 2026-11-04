@@ -103,7 +103,10 @@
 </div>
 
 <div class="card">
-    <h2>Your last 30 days</h2>
+    <div class="spread">
+        <h2 style="margin:0">Your last 30 days</h2>
+        <a href="{{ route('mood.year') }}">See your year in colour</a>
+    </div>
 
     @if ($entries->isEmpty())
         <p class="muted">Your check-ins will appear here.</p>

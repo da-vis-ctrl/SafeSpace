@@ -127,6 +127,15 @@ class PersonalDataExport
                 ])->values()->all(),
             ])->values(),
 
+            'coping_toolbox' => $user->copingItems()->oldest()->get()->map(fn ($c) => [
+                'idea' => $c->text,
+                'added_at' => $this->date($c->created_at),
+            ])->values(),
+
+            'safety_plan' => $user->safetyPlan
+                ? collect(\App\Models\SafetyPlan::SECTIONS)->mapWithKeys(fn ($s) => [$s => $user->safetyPlan->{$s}])->all()
+                : null,
+
             'peer_supporter_applications' => $user->peerApplications()->get()->map(fn ($a) => [
                 'id' => $a->public_id,
                 'motivation' => $a->motivation,

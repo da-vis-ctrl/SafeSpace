@@ -96,6 +96,42 @@ return [
         'clinic' => 'Clinic',
     ],
 
+    // PLACEHOLDER (counselling office to approve): gentle prompts shown when writing in the journal.
+    'journal_prompts' => [
+        "What's one thing that went okay today, even if it was small?",
+        'What has been on your mind the most this week?',
+        'Who or what made you feel a little better recently?',
+        "What would you say to a friend who felt the way you feel right now?",
+        "What's one thing you're looking forward to?",
+        'What drained your energy today, and what gave you some back?',
+        'Write about a moment this week when you felt calm.',
+    ],
+
+    // PLACEHOLDER (counselling office to approve): ideas students can add to their coping toolbox.
+    'coping_suggestions' => [
+        'Go for a short walk outside',
+        'Call or text someone I trust',
+        'Listen to a song that calms me',
+        'Do the box breathing exercise',
+        'Drink a glass of water and eat something',
+        'Write down what I am feeling',
+        'Take a shower or wash my face',
+        'Step away from my phone for 20 minutes',
+        'Stretch for five minutes',
+        'Make a small plan for the next hour',
+    ],
+
+    // PLACEHOLDER (counselling office to approve): the sections of a personal safety plan.
+    'safety_plan_sections' => [
+        'warning_signs' => ['My warning signs', 'Thoughts, feelings or situations that tell me things are getting hard.'],
+        'coping_steps' => ['Things I can do on my own', 'Small things that help me feel calmer or safer.'],
+        'distractions' => ['People and places that take my mind off things', 'Somewhere I can go, or someone I can spend time with.'],
+        'people' => ['People I can ask for help', 'Friends or family I can talk to when things are hard.'],
+        'professionals' => ['Professionals I can contact', 'The counselling office, a doctor, or a helpline. Use contacts from "Get help now".'],
+        'safe_place' => ['Making my space safer', 'Things I can do to keep myself safe where I am.'],
+        'reasons' => ['What matters to me', 'The people, plans and things that keep me going.'],
+    ],
+
     // Colour themes a student can choose under Settings > Appearance.
     'themes' => [
         'forest' => 'Forest',

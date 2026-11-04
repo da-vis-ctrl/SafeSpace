@@ -29,6 +29,8 @@ use App\Http\Controllers\HelpDirectoryController;
 use App\Http\Controllers\Moderation\QueueController as ModerationQueueController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CopingController;
+use App\Http\Controllers\SafetyPlanController;
 use App\Http\Controllers\Admin\CampusController as AdminCampusController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
@@ -41,6 +43,7 @@ Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::get('/help', HelpController::class)->name('help');
 Route::get('/help/directory', HelpDirectoryController::class)->name('help.directory');
+Route::view('/calm', 'calm.index')->name('calm.index');
 
 // Typing /logout in the address bar just goes home. It never logs anyone out (only the button does).
 Route::get('/logout', fn () => redirect()->route('home'));
@@ -68,6 +71,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/mood', [MoodController::class, 'index'])->name('mood.index');
+    Route::get('/mood/year', [MoodController::class, 'year'])->name('mood.year');
     Route::post('/mood', [MoodController::class, 'store'])->middleware('throttle:20,1')->name('mood.store');
     // Private journal (owner only). Addresses use the random public_id, never the internal number.
     Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
@@ -77,6 +81,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/journal/{journalEntry}/edit', [JournalController::class, 'edit'])->name('journal.edit');
     Route::put('/journal/{journalEntry}', [JournalController::class, 'update'])->middleware('throttle:30,1')->name('journal.update');
     Route::delete('/journal/{journalEntry}', [JournalController::class, 'destroy'])->middleware('throttle:10,1')->name('journal.destroy');
+    // Private tools (owner only, encrypted)
+    Route::get('/coping', [CopingController::class, 'index'])->name('coping.index');
+    Route::post('/coping', [CopingController::class, 'store'])->middleware('throttle:30,1')->name('coping.store');
+    Route::delete('/coping/{copingItem}', [CopingController::class, 'destroy'])->middleware('throttle:30,1')->name('coping.destroy');
+    Route::get('/safety-plan', [SafetyPlanController::class, 'show'])->name('safety-plan.show');
+    Route::put('/safety-plan', [SafetyPlanController::class, 'update'])->middleware('throttle:20,1')->name('safety-plan.update');
+
     // Support rooms. Rooms use their readable slug; posts and replies use the random public_id.
     Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
     Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');

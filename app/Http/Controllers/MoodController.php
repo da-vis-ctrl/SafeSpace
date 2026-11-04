@@ -76,6 +76,28 @@ class MoodController extends Controller
             : 'Thanks for checking in today.');
     }
 
+    /** "Year in pixels": the last 12 months, one small square per day. Only the student sees it. */
+    public function year(Request $request): View
+    {
+        abort_unless(Moods::allowedFor($request->user()), 403);
+
+        $start = now()->startOfMonth()->subMonths(11);
+        $moods = MoodEntry::query()
+            ->where('user_id', $request->user()->id)
+            ->whereDate('entry_date', '>=', $start->toDateString())
+            ->get(['entry_date', 'mood'])
+            ->mapWithKeys(fn (MoodEntry $entry) => [$entry->entry_date->toDateString() => $entry->mood]);
+
+        $months = collect(range(0, 11))->map(fn (int $i) => $start->clone()->addMonths($i));
+
+        return view('mood.year', [
+            'months' => $months,
+            'moods' => $moods,
+            'levels' => Moods::LEVELS,
+            'counts' => $moods->countBy()->sortKeys(),
+        ]);
+    }
+
     private function todaysEntry(User $user): ?MoodEntry
     {
         return MoodEntry::query()

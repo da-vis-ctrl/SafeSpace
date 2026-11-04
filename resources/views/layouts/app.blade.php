@@ -83,6 +83,7 @@
         }
 
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         body { font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1.0625rem; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
         button, input, select, textarea { font-family: inherit; }
         body.drawer-open { overflow: hidden; }
