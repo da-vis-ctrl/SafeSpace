@@ -174,7 +174,7 @@
             <a class="tile" href="{{ route('journal.index') }}">
                 <span class="ic">{!! $icon($paths['journal']) !!}</span>
                 <strong>{{ __('Journal') }}</strong>
-                <span class="s">{{ $journalCount }} {{ \Illuminate\Support\Str::plural(__('entry'), $journalCount) }}, {{ __('only you can read them') }}</span>
+                <span class="s">{{ trans_choice(':count entry|:count entries', $journalCount, ['count' => $journalCount]) }}, {{ __('only you can read them') }}</span>
             </a>
         </li>
         <li>

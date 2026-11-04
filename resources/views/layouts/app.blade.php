@@ -42,6 +42,8 @@
     @if (Route::has('pwa.manifest'))
         <link rel="manifest" href="{{ route('pwa.manifest') }}">
         <link rel="icon" href="{{ asset('icons/safespace.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
+        <meta name="apple-mobile-web-app-title" content="{{ config('safespace.pwa.short_name', config('app.name')) }}">
     @endif
     <style>
         /* ---- Colour themes. Each theme has a light and a dark version of its main colour. ---- */
@@ -282,6 +284,10 @@
         .danger-box { background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 12px 16px; border-radius: 6px; }
 
         footer { max-width: 760px; margin: 0 auto; padding: 8px 20px 96px; }
+        .lang-switch { display: flex; justify-content: center; gap: 6px; margin-top: 14px; font-size: .95rem; }
+        .lang-switch a, .lang-switch span { padding: 6px 12px; border-radius: 999px; }
+        .lang-switch span { background: var(--green-soft); color: var(--green-dark); font-weight: 700; }
+        .lang-note { text-align: center; color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
 
         /* Quick exit: always visible, one tap leaves the page. */
         .quick-exit { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 6px; background: var(--danger); color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
@@ -437,6 +443,23 @@
             <em>Verified contacts will be added after confirmation with the university counselling office.</em>
             <a href="{{ route('help') }}">Get help now</a>
         </div>
+
+        @guest
+            @if (Route::has('language.switch') && count(config('safespace.locales')) > 1)
+                <nav class="lang-switch" aria-label="{{ __('Language') }}">
+                    @foreach (config('safespace.locales') as $code => $name)
+                        @if ($code === app()->getLocale())
+                            <span aria-current="true" lang="{{ $code }}">{{ $name }}</span>
+                        @else
+                            <a href="{{ route('language.switch', $code) }}" lang="{{ $code }}" hreflang="{{ $code }}">{{ $name }}</a>
+                        @endif
+                    @endforeach
+                </nav>
+            @endif
+        @endguest
+        @if (app()->getLocale() === 'sw')
+            <p class="lang-note">{{ __('The Kiswahili translation is new and is still being checked.') }}</p>
+        @endif
     </footer>
 
     {{-- Quick exit: works without JavaScript too (it is a normal link). --}}
@@ -565,6 +588,16 @@
             });
         })();
     </script>
+    @if (Route::has('pwa.manifest'))
+        <script>
+            // Installable app. The service worker stores only fonts, icons and the offline notice, never pages.
+            if ('serviceWorker' in navigator && window.isSecureContext) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('{{ asset('sw.js') }}', { scope: '/' }).catch(function () {});
+                });
+            }
+        </script>
+    @endif
     @stack('scripts')
 </body>
 </html>

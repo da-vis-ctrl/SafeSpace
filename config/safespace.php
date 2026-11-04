@@ -152,5 +152,12 @@ return [
     ],
 
     // Quick exit sends the page here instantly. A neutral, everyday website.
+    // Installable app. The home-screen name can be made more discreet if the counselling
+    // office prefers (NEEDS CONFIRMATION). The service worker never stores pages, only
+    // fonts, icons and the offline notice, so nothing private is kept on the phone.
+    'pwa' => [
+        'short_name' => env('SAFESPACE_PWA_SHORT_NAME', 'SafeSpace'),
+    ],
+
     'quick_exit_url' => env('SAFESPACE_QUICK_EXIT_URL', 'https://www.google.com/search?q=weather+nairobi'),
 ];

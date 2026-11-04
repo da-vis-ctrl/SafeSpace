@@ -35,6 +35,8 @@ use App\Http\Controllers\Admin\CampusController as AdminCampusController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Settings\PreferencesController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PwaController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -44,6 +46,10 @@ Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::get('/help', HelpController::class)->name('help');
 Route::get('/help/directory', HelpDirectoryController::class)->name('help.directory');
 Route::view('/calm', 'calm.index')->name('calm.index');
+
+// Installable app and language switch for visitors
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/language/{locale}', LanguageController::class)->middleware('throttle:30,1')->name('language.switch');
 
 // Typing /logout in the address bar just goes home. It never logs anyone out (only the button does).
 Route::get('/logout', fn () => redirect()->route('home'));
