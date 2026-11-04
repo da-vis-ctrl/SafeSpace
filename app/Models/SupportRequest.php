@@ -30,6 +30,7 @@ class SupportRequest extends Model
             'message' => 'encrypted',
             'identity_disclosed' => 'boolean',
             'scheduled_for' => 'datetime',
+            'closed_at' => 'datetime',
             'is_seed' => 'boolean',
         ];
     }
@@ -47,5 +48,26 @@ class SupportRequest extends Model
     public function counsellor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'counsellor_id');
+    }
+
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
+    }
+
+    public function messages(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SupportRequestMessage::class)->oldest();
+    }
+
+    /** Still being worked on (not closed or cancelled). */
+    public function isOpen(): bool
+    {
+        return ! in_array($this->status, ['closed', 'cancelled'], true);
+    }
+
+    public function statusLabel(): string
+    {
+        return config('safespace.support_request.status_labels.' . $this->status, ucfirst((string) $this->status));
     }
 }

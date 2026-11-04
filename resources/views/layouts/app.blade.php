@@ -17,6 +17,9 @@
         ['supporters.index', __('Mentors'), (bool) $me],
         ['events.index', __('Events'), (bool) $me],
         ['counselling.index', __('Counselling'), $isStudentSide],
+        ['counsellor.home', __('Counsellor area'), (bool) $me?->hasRole(Role::Counsellor)],
+        ['moderation.home', __('Moderation'), (bool) $me?->hasRole(Role::Moderator)],
+        ['admin.home', __('Admin'), (bool) $me?->hasRole(Role::Admin)],
     ])->filter(fn ($item) => $item[2] && Route::has($item[0]));
 
     $myTools = collect([

@@ -40,6 +40,17 @@ return [
             'online' => 'Online session',
         ],
         'statuses' => ['submitted', 'accepted', 'scheduled', 'closed', 'cancelled'],
+        'status_labels' => [
+            'submitted' => 'Waiting for a counsellor',
+            'accepted' => 'A counsellor is on it',
+            'scheduled' => 'Session booked',
+            'closed' => 'Closed',
+            'cancelled' => 'Cancelled',
+        ],
+        // NEEDS CONFIRMATION (counselling office): may counsellors see a queue of unassigned
+        // requests? If true, the queue shows topic, preferred way to talk, campus and time only.
+        // The student's message is shown only AFTER a counsellor takes the request.
+        'show_unassigned_queue' => true,
     ],
       // Safety routing. PRIVACY: journals are deliberately NOT in this list and must never be.
     'safety' => [

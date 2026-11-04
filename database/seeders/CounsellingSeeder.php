@@ -25,7 +25,7 @@ class CounsellingSeeder extends Seeder
         ]);
 
         // 2. A request a counsellor has accepted and scheduled.
-        SupportRequest::factory()->create([
+        $scheduled = SupportRequest::factory()->create([
             'student_id' => $otherStudent->id,
             'counsellor_id' => $counsellor->id,
             'topic' => 'wellbeing',
@@ -34,5 +34,15 @@ class CounsellingSeeder extends Seeder
             'status' => 'scheduled',
             'scheduled_for' => now()->addDays(2)->setTime(10, 0),
         ]);
+
+        foreach ([
+            [$counsellor, 'Hello, thank you for reaching out. Could we meet on Thursday at 10am at the counselling office?'],
+            [$otherStudent, 'Yes, Thursday works. Thank you.'],
+        ] as [$sender, $body]) {
+            $message = new \App\Models\SupportRequestMessage(['body' => $body]);
+            $message->supportRequest()->associate($scheduled);
+            $message->sender()->associate($sender);
+            $message->save();
+        }
     }
 }

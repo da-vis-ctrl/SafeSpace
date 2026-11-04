@@ -12,6 +12,10 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\CounsellingController;
+use App\Http\Controllers\Counsellor\DashboardController as CounsellorDashboardController;
+use App\Http\Controllers\Counsellor\RequestController as CounsellorRequestController;
+use App\Http\Controllers\Counsellor\SafetyEventController;
 use App\Http\Controllers\Settings\PreferencesController;
 use Illuminate\Support\Facades\Route;
 
@@ -67,7 +71,21 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/replies/{comment}', [CommentController::class, 'destroy'])->middleware('throttle:20,1')->name('comments.destroy');
     Route::get('/recovery-codes', [RecoveryCodeController::class, 'show'])->name('recovery-codes.show');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::view('/counsellor', 'staff.placeholder', ['area' => 'Counsellor area'])->middleware('role:counsellor')->name('counsellor.home');
+    // Counselling requests (student side). CONFIDENTIAL: the student and the assigned counsellor only.
+    Route::get('/counselling', [CounsellingController::class, 'index'])->name('counselling.index');
+    Route::get('/counselling/new', [CounsellingController::class, 'create'])->name('counselling.create');
+    Route::post('/counselling', [CounsellingController::class, 'store'])->middleware('throttle:5,1')->name('counselling.store');
+    Route::get('/counselling/{supportRequest}', [CounsellingController::class, 'show'])->name('counselling.show');
+    Route::post('/counselling/{supportRequest}/messages', [CounsellingController::class, 'message'])->middleware('throttle:20,1')->name('counselling.message');
+    Route::post('/counselling/{supportRequest}/cancel', [CounsellingController::class, 'cancel'])->middleware('throttle:10,1')->name('counselling.cancel');
+
+    // Counsellor area
+    Route::middleware('role:counsellor')->prefix('counsellor')->group(function () {
+        Route::get('/', CounsellorDashboardController::class)->name('counsellor.home');
+        Route::post('/requests/{supportRequest}/claim', [CounsellorRequestController::class, 'claim'])->middleware('throttle:30,1')->name('counsellor.requests.claim');
+        Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
+        Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');
+    });
     Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
     Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');
     Route::get('/settings', [AccountSettingsController::class, 'show'])->name('settings.show');

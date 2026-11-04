@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SafetyLevel;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,7 +15,19 @@ use LogicException;
  */
 class SafetyEvent extends Model
 {
+    use HasUlids;
+
     protected $fillable = ['level', 'score'];
+
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
 
     protected function casts(): array
     {

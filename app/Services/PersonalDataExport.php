@@ -108,7 +108,7 @@ class PersonalDataExport
                 'reported_at' => $this->date($r->created_at),
             ])->values(),
 
-            'counselling_requests' => $user->supportRequests()->get()->map(fn ($s) => [
+            'counselling_requests' => $user->supportRequests()->with('messages')->get()->map(fn ($s) => [
                 'id' => $s->public_id,
                 'topic' => $s->topic,
                 'preferred_mode' => $s->preferred_mode,
@@ -118,6 +118,11 @@ class PersonalDataExport
                 'status' => $s->status,
                 'scheduled_for' => $this->date($s->scheduled_for),
                 'requested_at' => $this->date($s->created_at),
+                'messages' => $s->messages->map(fn ($m) => [
+                    'from' => (int) $m->sender_id === $user->id ? 'you' : 'your counsellor',
+                    'message' => $m->body,
+                    'sent_at' => $this->date($m->created_at),
+                ])->values()->all(),
             ])->values(),
 
             'not_included' => [
