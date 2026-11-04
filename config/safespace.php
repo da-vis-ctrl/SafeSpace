@@ -54,11 +54,28 @@ return [
     ],
       // Safety routing. PRIVACY: journals are deliberately NOT in this list and must never be.
     'safety' => [
-        'screened_sources' => ['post', 'comment', 'support_request'],
+        'screened_sources' => ['post', 'comment', 'support_request', 'chat_message'],
         'languages' => ['en', 'sw', 'sheng'],
         // PLACEHOLDER (Gate C): from this level up, a post, reply or chat message is held back
         // and a counsellor is alerted. The counselling office decides the final threshold.
         'hold_from_level' => 'HIGH',
+    ],
+
+    // One-to-one peer chats. PLACEHOLDERS until the counselling office and the DPIA confirm them.
+    'chat' => [
+        'retention_days' => 180,          // messages are deleted automatically after this many days
+        'max_open_per_student' => 5,      // how many chats a student can have open at once
+        'hold_flagged_messages' => false, // false: a flagged message is still delivered, and a counsellor is alerted
+    ],
+
+    // Areas a peer supporter or mentor can say they help with (shown on their profile).
+    'supporter_topics' => [
+        'academic' => 'Studies and exams',
+        'relationships' => 'Relationships and family',
+        'loneliness' => 'Loneliness and fitting in',
+        'money' => 'Money worries',
+        'wellbeing' => 'Stress, mood or sleep',
+        'first_year' => 'Starting university',
     ],
 
     // Colour themes a student can choose under Settings > Appearance.

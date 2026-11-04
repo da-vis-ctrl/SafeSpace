@@ -47,6 +47,16 @@
 
     <div class="text post-body">{{ $post->body }}</div>
 
+    @php $authorProfile = $post->author->supporterProfile; @endphp
+    @if ($authorProfile && $authorProfile->canTakeChats() && (int) $post->user_id !== $me->id && \App\Support\StudentArea::allows($me))
+        <div class="card card-soft" style="margin-top:18px; padding:16px 18px">
+            <div class="spread">
+                <span><strong>{{ $post->author->alias }}</strong> is a {{ strtolower($authorProfile->kindLabel()) }} checked by the counselling office.</span>
+                <a class="btn btn-sm" href="{{ route('supporters.show', $authorProfile) }}">Talk to them one-to-one</a>
+            </div>
+        </div>
+    @endif
+
     <div class="post-tools">
         <div class="row">
             @includeIf('posts.partials.reactions', ['post' => $post])

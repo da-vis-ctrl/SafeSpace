@@ -22,7 +22,7 @@ class PostController extends Controller
     {
         abort_unless($request->user()->can('view', $post), 404);
 
-        $post->load(['room', 'author:id,alias,role']);
+        $post->load(['room', 'author:id,alias,role', 'author.supporterProfile']);
         abort_unless($post->room->is_active, 404);
 
         $me = $request->user();

@@ -248,6 +248,26 @@
         .replies > li .avatar { position: absolute; left: 0; top: 10px; }
         .replies > li:target { background: linear-gradient(90deg, transparent 40px, var(--green-soft) 40px); border-radius: 10px; }
 
+        /* People: supporters and mentors get a jacaranda mark so they read differently from rooms. */
+        .person { display: inline-flex; align-items: center; gap: 12px; }
+        .person-mark { flex: none; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 1.2rem; box-shadow: inset 0 0 0 2px var(--accent); }
+        .person-mark.lg { width: 72px; height: 72px; font-size: 1.8rem; }
+        .person-name { display: block; font-weight: 700; color: var(--ink); line-height: 1.2; }
+        .person-kind { display: block; font-size: .9rem; color: var(--accent); font-weight: 700; }
+        .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-size: .88rem; font-weight: 700; }
+        .verified svg { width: 16px; height: 16px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .chips li { padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: .85rem; }
+
+        /* Chat bubbles */
+        .bubbles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+        .bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px; background: var(--bg); }
+        .bubble.mine { margin-left: auto; background: var(--green-soft); border-bottom-right-radius: 6px; }
+        .bubble.theirs { border-bottom-left-radius: 6px; }
+        .bubble .who { font-size: .8rem; color: var(--muted); margin-bottom: 2px; }
+        .bubble-flag { margin-top: 6px; font-size: .85rem; color: var(--danger); }
+        .day { text-align: center; color: var(--muted); font-size: .82rem; margin: 10px 0 2px; }
+
         .notice { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; font-size: .95rem; margin-top: 12px; }
         .status { background: var(--green-soft); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
         .danger-box { background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 12px 16px; border-radius: 6px; }

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
             'post' => Post::class,
             'comment' => Comment::class,
             'support_request' => SupportRequest::class,
+            'chat_message' => ChatMessage::class,
         ]);
     }
 }

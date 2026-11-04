@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\ChatMessage;
 use App\Models\Comment;
+use App\Models\Conversation;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\User;
@@ -31,13 +33,19 @@ class AccountDeletion
                 $q->where('reportable_type', (new Post)->getMorphClass())->whereIn('reportable_id', $postIds);
             })->orWhere(function ($q) use ($commentIds) {
                 $q->where('reportable_type', (new Comment)->getMorphClass())->whereIn('reportable_id', $commentIds);
+            })->orWhere(function ($q) use ($user) {
+                // Reports about messages in this person's chats (the chats are deleted with them).
+                $conversationIds = Conversation::where('student_id', $user->id)->orWhere('supporter_id', $user->id)->pluck('id');
+                $q->where('reportable_type', (new ChatMessage)->getMorphClass())
+                    ->whereIn('reportable_id', ChatMessage::whereIn('conversation_id', $conversationIds)->pluck('id'));
             })->delete();
 
             // Sign out every device.
             DB::table('sessions')->where('user_id', $user->id)->delete();
 
             // Cascades remove identity, consents, recovery codes, moods, journals,
-            // posts, comments, reactions, reports made, counselling requests and safety events.
+            // posts, comments, reactions, reports made, counselling requests, safety events,
+            // peer applications, supporter profile, chats and chat messages.
             $user->delete();
         });
     }

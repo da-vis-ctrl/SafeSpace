@@ -16,6 +16,13 @@ use App\Http\Controllers\CounsellingController;
 use App\Http\Controllers\Counsellor\DashboardController as CounsellorDashboardController;
 use App\Http\Controllers\Counsellor\RequestController as CounsellorRequestController;
 use App\Http\Controllers\Counsellor\SafetyEventController;
+use App\Http\Controllers\Counsellor\ChatAlertController;
+use App\Http\Controllers\Counsellor\PeerApplicationController as CounsellorPeerApplicationController;
+use App\Http\Controllers\Counsellor\ProfileVerificationController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\PeerApplicationController;
+use App\Http\Controllers\SupporterDirectoryController;
+use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\Settings\PreferencesController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,12 +86,34 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/counselling/{supportRequest}/messages', [CounsellingController::class, 'message'])->middleware('throttle:20,1')->name('counselling.message');
     Route::post('/counselling/{supportRequest}/cancel', [CounsellingController::class, 'cancel'])->middleware('throttle:10,1')->name('counselling.cancel');
 
+    // Peer supporters and mentors
+    Route::get('/peer-support', [PeerApplicationController::class, 'show'])->name('peer.apply');
+    Route::post('/peer-support', [PeerApplicationController::class, 'store'])->middleware('throttle:5,1')->name('peer.apply.store');
+    Route::post('/peer-support/{peerApplication}/withdraw', [PeerApplicationController::class, 'withdraw'])->name('peer.apply.withdraw');
+    Route::get('/supporters', [SupporterDirectoryController::class, 'index'])->name('supporters.index');
+    Route::get('/supporters/{supporterProfile}', [SupporterDirectoryController::class, 'show'])->name('supporters.show');
+    Route::post('/supporters/{supporterProfile}/chat', [ChatController::class, 'start'])->middleware('throttle:10,1')->name('chats.start');
+    Route::get('/my-supporter-profile', [SupporterProfileController::class, 'edit'])->name('supporter-profile.edit');
+    Route::put('/my-supporter-profile', [SupporterProfileController::class, 'update'])->middleware('throttle:20,1')->name('supporter-profile.update');
+
+    // One-to-one chats (the two people in the chat only)
+    Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
+    Route::get('/chats/{conversation}', [ChatController::class, 'show'])->name('chats.show');
+    Route::post('/chats/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:30,1')->name('chats.send');
+    Route::post('/chats/{conversation}/end', [ChatController::class, 'end'])->middleware('throttle:10,1')->name('chats.end');
+    Route::post('/chats/{conversation}/block', [ChatController::class, 'block'])->middleware('throttle:10,1')->name('chats.block');
+
     // Counsellor area
     Route::middleware('role:counsellor')->prefix('counsellor')->group(function () {
         Route::get('/', CounsellorDashboardController::class)->name('counsellor.home');
         Route::post('/requests/{supportRequest}/claim', [CounsellorRequestController::class, 'claim'])->middleware('throttle:30,1')->name('counsellor.requests.claim');
         Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
         Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');
+        Route::get('/chat-alerts/{safetyEvent}', [ChatAlertController::class, 'show'])->name('counsellor.chat-alerts.show');
+        Route::get('/applications', [CounsellorPeerApplicationController::class, 'index'])->name('counsellor.applications');
+        Route::put('/applications/{peerApplication}', [CounsellorPeerApplicationController::class, 'decide'])->middleware('throttle:30,1')->name('counsellor.applications.decide');
+        Route::get('/profiles', [ProfileVerificationController::class, 'index'])->name('counsellor.profiles');
+        Route::put('/profiles/{supporterProfile}', [ProfileVerificationController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.profiles.update');
     });
     Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
     Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');

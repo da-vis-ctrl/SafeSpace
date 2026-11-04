@@ -40,12 +40,14 @@ class DatabaseSeeder extends Seeder
             }
         }
         $this->call([
+            CampusSeeder::class,
             RoomSeeder::class,
             CommunitySeeder::class,
             WellnessSeeder::class,
             ResourceSeeder::class,
             CounsellingSeeder::class,
             SafetyTermSeeder::class,
+            PeerSupportSeeder::class,
         ]);  
     }
 }

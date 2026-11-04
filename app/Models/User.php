@@ -66,6 +66,16 @@ class User extends Authenticatable
         return $this->status === 'suspended';
     }
 
+    public function supporterProfile(): HasOne
+    {
+        return $this->hasOne(SupporterProfile::class);
+    }
+
+    public function peerApplications(): HasMany
+    {
+        return $this->hasMany(PeerApplication::class);
+    }
+
     /** PRIVACY: used only for routing counselling requests and nearby help. Never shown publicly. */
     public function campus(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

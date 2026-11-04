@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\ChatMessage;
 use App\Models\Comment;
+use App\Models\Conversation;
 use App\Models\Post;
 use App\Models\Reaction;
 use App\Models\Report;
@@ -125,7 +127,39 @@ class PersonalDataExport
                 ])->values()->all(),
             ])->values(),
 
+            'peer_supporter_applications' => $user->peerApplications()->get()->map(fn ($a) => [
+                'id' => $a->public_id,
+                'motivation' => $a->motivation,
+                'experience' => $a->experience,
+                'availability' => $a->availability,
+                'status' => $a->status,
+                'decision_note' => $a->decision_note,
+                'applied_at' => $this->date($a->created_at),
+            ])->values(),
+
+            'supporter_profile' => $user->supporterProfile ? [
+                'kind' => $user->supporterProfile->kind,
+                'shown_name' => $user->supporterProfile->display_name,
+                'headline' => $user->supporterProfile->headline,
+                'story' => $user->supporterProfile->story,
+                'credentials' => $user->supporterProfile->credentials,
+                'checked_by_counselling_office' => $user->supporterProfile->is_verified,
+            ] : null,
+
+            'chats' => Conversation::where('student_id', $user->id)->orWhere('supporter_id', $user->id)
+                ->with(['student:id,alias', 'supporter:id,alias'])->get()
+                ->map(fn ($c) => [
+                    'id' => $c->public_id,
+                    'with' => (int) $c->student_id === $user->id ? $c->supporter?->alias : $c->student?->alias,
+                    'your_role' => (int) $c->student_id === $user->id ? 'student' : 'supporter',
+                    'status' => $c->status,
+                    'started_at' => $this->date($c->created_at),
+                    'messages_you_sent' => ChatMessage::where('conversation_id', $c->id)->where('sender_id', $user->id)
+                        ->oldest()->get()->map(fn ($m) => ['message' => $m->body, 'sent_at' => $this->date($m->created_at)])->all(),
+                ])->values(),
+
             'not_included' => [
+                'Messages other people sent you in chats: they belong to the person who wrote them. You can still read them in the chat.',
                 'Your password and recovery codes: stored only as one-way hashes that cannot be turned back into the originals.',
                 'Technical session records (kept for 30 minutes of activity for security).',
                 'Safety screening records: how these are shared is awaiting guidance from the university counselling office.',
