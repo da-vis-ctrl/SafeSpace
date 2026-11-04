@@ -18,6 +18,11 @@ class Campus extends Model
         return ['is_active' => 'boolean', 'is_seed' => 'boolean'];
     }
 
+    public function users(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true)->orderBy('sort_order')->orderBy('name');

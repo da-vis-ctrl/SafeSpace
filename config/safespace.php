@@ -78,6 +78,24 @@ return [
         'first_year' => 'Starting university',
     ],
 
+    // Wellness events
+    'event_categories' => [
+        'workshop' => 'Workshop',
+        'group' => 'Support group',
+        'activity' => 'Activity',
+        'talk' => 'Talk',
+        'other' => 'Event',
+    ],
+
+    // Help directory: kinds of places and services.
+    'service_types' => [
+        'helpline' => 'Helpline',
+        'counselling' => 'Counselling',
+        'therapy' => 'Therapy',
+        'hospital' => 'Hospital',
+        'clinic' => 'Clinic',
+    ],
+
     // Colour themes a student can choose under Settings > Appearance.
     'themes' => [
         'forest' => 'Forest',

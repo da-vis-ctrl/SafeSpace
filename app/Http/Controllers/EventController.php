@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Campus;
+use App\Models\WellnessEvent;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+
+/** Students browse upcoming wellness events and say they're interested. */
+class EventController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $me = $request->user();
+        $campusFilter = $request->query('campus', $me->campus_id ? 'mine' : 'all');
+
+        $events = WellnessEvent::upcoming()
+            ->with('campus:id,name')
+            ->withCount('interestedUsers')
+            ->when($campusFilter === 'mine' && $me->campus_id, fn ($q) => $q->where(fn ($q) => $q->where('campus_id', $me->campus_id)->orWhereNull('campus_id')))
+            ->get();
+
+        $mine = $me->belongsToMany(WellnessEvent::class, 'event_interests')->pluck('wellness_events.id')->all();
+
+        return view('events.index', [
+            'groups' => $events->groupBy(fn (WellnessEvent $event) => $event->starts_at->format('Y-m-d')),
+            'interested' => $mine,
+            'campusFilter' => $campusFilter,
+            'myCampus' => $me->campus_id ? Campus::find($me->campus_id) : null,
+        ]);
+    }
+
+    public function show(Request $request, WellnessEvent $wellnessEvent): View
+    {
+        abort_unless($wellnessEvent->is_published, 404);
+
+        return view('events.show', [
+            'event' => $wellnessEvent->loadCount('interestedUsers')->load(['campus:id,name', 'organiser:id,alias']),
+            'isInterested' => $wellnessEvent->interestedUsers()->whereKey($request->user()->id)->exists(),
+        ]);
+    }
+
+    /** Toggle "I'm interested". Only the count is ever shown to anyone. */
+    public function interest(Request $request, WellnessEvent $wellnessEvent): RedirectResponse
+    {
+        abort_unless($wellnessEvent->is_published, 404);
+
+        $result = $wellnessEvent->interestedUsers()->toggle($request->user()->id);
+
+        return back()->with('status', $result['attached'] ? "You're marked as interested. Only the number of interested students is shown." : 'You are no longer marked as interested.');
+    }
+
+    /** "Add to my calendar": a standard .ics file that works with phone and computer calendars. */
+    public function calendar(WellnessEvent $wellnessEvent): Response
+    {
+        abort_unless($wellnessEvent->is_published, 404);
+
+        $escape = fn (?string $text) => str_replace(["\\", ';', ',', "\r\n", "\n"], ['\\\\', '\;', '\,', '\n', '\n'], (string) $text);
+        $stamp = fn ($date) => $date->clone()->utc()->format('Ymd\THis\Z');
+        $ends = $wellnessEvent->ends_at ?? $wellnessEvent->starts_at->clone()->addHour();
+
+        $ics = implode("\r\n", [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//SafeSpace//Wellness events//EN',
+            'BEGIN:VEVENT',
+            'UID:' . $wellnessEvent->public_id . '@safespace',
+            'DTSTAMP:' . $stamp(now()),
+            'DTSTART:' . $stamp($wellnessEvent->starts_at),
+            'DTEND:' . $stamp($ends),
+            'SUMMARY:' . $escape($wellnessEvent->title),
+            'LOCATION:' . $escape($wellnessEvent->location),
+            'DESCRIPTION:' . $escape($wellnessEvent->description),
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ]) . "\r\n";
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="safespace-event.ics"',
+        ]);
+    }
+}

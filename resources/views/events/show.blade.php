@@ -1,0 +1,32 @@
+@extends('layouts.app')
+
+@section('title', $event->title)
+
+@section('content')
+<a class="back" href="{{ route('events.index') }}">&larr; Wellness events</a>
+
+<article class="card">
+    <span class="badge badge-accent">{{ $event->categoryLabel() }}</span>
+    <h1 style="margin-top:10px">{{ $event->title }}</h1>
+
+    <dl style="display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:16px 0 0">
+        <dt class="muted">When</dt>
+        <dd style="margin:0"><strong>{{ $event->starts_at->format('l j F Y, g:i a') }}</strong>@if ($event->ends_at) to {{ $event->ends_at->format('g:i a') }}@endif</dd>
+        <dt class="muted">Where</dt>
+        <dd style="margin:0">{{ $event->location }}@if ($event->campus), {{ $event->campus->name }}@endif</dd>
+        <dt class="muted">Interested</dt>
+        <dd style="margin:0">{{ $event->interested_users_count }} {{ \Illuminate\Support\Str::plural('student', $event->interested_users_count) }}</dd>
+    </dl>
+
+    <div class="text" style="margin-top:18px">{{ $event->description }}</div>
+
+    <div class="row" style="margin-top:18px">
+        <form method="POST" action="{{ route('events.interest', $event) }}" style="margin:0">
+            @csrf
+            <button type="submit" class="btn" style="margin:0" aria-pressed="{{ $isInterested ? 'true' : 'false' }}">{{ $isInterested ? "You're interested" : "I'm interested" }}</button>
+        </form>
+        <a class="btn btn-ghost" style="margin:0" href="{{ route('events.calendar', $event) }}">Add to my calendar</a>
+    </div>
+    <p class="hint">Nobody sees who is interested, only how many.</p>
+</article>
+@endsection

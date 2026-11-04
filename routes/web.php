@@ -23,6 +23,12 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventManagementController;
+use App\Http\Controllers\HelpDirectoryController;
+use App\Http\Controllers\Admin\CampusController as AdminCampusController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Settings\PreferencesController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +37,7 @@ Route::view('/', 'home')->name('home');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::get('/help', HelpController::class)->name('help');
+Route::get('/help/directory', HelpDirectoryController::class)->name('help.directory');
 
 // Typing /logout in the address bar just goes home. It never logs anyone out (only the button does).
 Route::get('/logout', fn () => redirect()->route('home'));
@@ -103,6 +110,20 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/chats/{conversation}/end', [ChatController::class, 'end'])->middleware('throttle:10,1')->name('chats.end');
     Route::post('/chats/{conversation}/block', [ChatController::class, 'block'])->middleware('throttle:10,1')->name('chats.block');
 
+    // Wellness events
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::middleware('role:counsellor,admin')->group(function () {
+        Route::get('/events/manage', [EventManagementController::class, 'index'])->name('events.manage');
+        Route::get('/events/manage/new', [EventManagementController::class, 'create'])->name('events.create');
+        Route::post('/events/manage', [EventManagementController::class, 'store'])->middleware('throttle:20,1')->name('events.store');
+        Route::get('/events/manage/{wellnessEvent}/edit', [EventManagementController::class, 'edit'])->name('events.edit');
+        Route::put('/events/manage/{wellnessEvent}', [EventManagementController::class, 'update'])->middleware('throttle:20,1')->name('events.update');
+        Route::delete('/events/manage/{wellnessEvent}', [EventManagementController::class, 'destroy'])->middleware('throttle:20,1')->name('events.destroy');
+    });
+    Route::get('/events/{wellnessEvent}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{wellnessEvent}/calendar', [EventController::class, 'calendar'])->name('events.calendar');
+    Route::post('/events/{wellnessEvent}/interest', [EventController::class, 'interest'])->middleware('throttle:30,1')->name('events.interest');
+
     // Counsellor area
     Route::middleware('role:counsellor')->prefix('counsellor')->group(function () {
         Route::get('/', CounsellorDashboardController::class)->name('counsellor.home');
@@ -116,7 +137,18 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/profiles/{supporterProfile}', [ProfileVerificationController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.profiles.update');
     });
     Route::view('/moderation', 'staff.placeholder', ['area' => 'Moderation area'])->middleware('role:moderator')->name('moderation.home');
-    Route::view('/admin', 'staff.placeholder', ['area' => 'Admin area'])->middleware('role:admin')->name('admin.home');
+    // Admin area: accounts and settings, never private content.
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('admin.home');
+        Route::get('/resources', [AdminResourceController::class, 'index'])->name('admin.resources.index');
+        Route::get('/resources/new', [AdminResourceController::class, 'create'])->name('admin.resources.create');
+        Route::post('/resources', [AdminResourceController::class, 'store'])->middleware('throttle:30,1')->name('admin.resources.store');
+        Route::get('/resources/{resource}/edit', [AdminResourceController::class, 'edit'])->name('admin.resources.edit');
+        Route::put('/resources/{resource}', [AdminResourceController::class, 'update'])->middleware('throttle:30,1')->name('admin.resources.update');
+        Route::get('/campuses', [AdminCampusController::class, 'index'])->name('admin.campuses.index');
+        Route::post('/campuses', [AdminCampusController::class, 'store'])->middleware('throttle:30,1')->name('admin.campuses.store');
+        Route::put('/campuses/{campus}', [AdminCampusController::class, 'update'])->middleware('throttle:30,1')->name('admin.campuses.update');
+    });
     Route::get('/settings', [AccountSettingsController::class, 'show'])->name('settings.show');
     Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
     Route::post('/settings/recovery-codes', [AccountSettingsController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1')->name('settings.recovery-codes');
