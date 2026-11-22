@@ -44,6 +44,7 @@ class DashboardController extends Controller
             $data['journalCount'] = $me->journalEntries()->count();
             $data['copingCount'] = $me->copingItems()->count();
             $data['hasPlan'] = $me->safetyPlan()->exists();
+            $data['hasEmergencyContact'] = $me->emergencyContact()->exists();
         }
 
         if ($me->hasRole(Role::Counsellor)) {

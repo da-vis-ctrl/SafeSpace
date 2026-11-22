@@ -71,6 +71,11 @@ class User extends Authenticatable
         return $this->hasMany(CopingItem::class);
     }
 
+    public function emergencyContact(): HasOne
+    {
+        return $this->hasOne(EmergencyContact::class);
+    }
+
     public function safetyPlan(): HasOne
     {
         return $this->hasOne(SafetyPlan::class);

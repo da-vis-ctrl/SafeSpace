@@ -132,6 +132,10 @@ class PersonalDataExport
                 'added_at' => $this->date($c->created_at),
             ])->values(),
 
+            'emergency_contact' => $user->emergencyContact
+                ? ['phone' => $user->emergencyContact->phone, 'school' => $user->emergencyContact->school, 'saved_at' => $this->date($user->emergencyContact->consented_at)]
+                : null,
+
             'safety_plan' => $user->safetyPlan
                 ? collect(\App\Models\SafetyPlan::SECTIONS)->mapWithKeys(fn ($s) => [$s => $user->safetyPlan->{$s}])->all()
                 : null,

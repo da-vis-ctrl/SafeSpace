@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
         $alerts = SafetyEvent::query()
             ->whereIn('status', ['open', 'acknowledged'])
-            ->with(['source', 'user:id,alias'])
+            ->with(['source', 'user:id,alias', 'user.emergencyContact:id,user_id'])
             ->orderByRaw("case level when 'CRISIS' then 0 when 'HIGH' then 1 else 2 end")
             ->latest()
             ->limit(20)

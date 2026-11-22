@@ -222,5 +222,8 @@
             </a>
         </li>
     </ul>
+    @if (! ($hasEmergencyContact ?? true) && config('safespace.emergency_contact.enabled'))
+        <p class="hint" style="margin-top:16px">Optional: if you want, you can <a href="{{ route('settings.emergency.edit') }}">leave an emergency contact</a> so a counsellor can try to reach you if you might be in danger. You can skip this and change your mind any time.</p>
+    @endif
 @endif
 @endsection

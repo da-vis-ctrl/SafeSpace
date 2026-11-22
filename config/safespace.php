@@ -87,6 +87,21 @@ return [
         'other' => 'Event',
     ],
 
+    // OPTIONAL emergency contact: a student may leave a number and school so a counsellor can try to reach them
+    // when a high-risk safety alert is raised. Not verified. Shown to counsellors only, one alert at a time, and logged.
+    // PROTOTYPE ASSUMPTIONS: this protocol was written for the demo. It has not been agreed with a counselling
+    // office, and a real deployment would need that agreement first (see the project report).
+    'emergency_contact' => [
+        'enabled' => true,
+        'min_level' => 'HIGH',   // alert level from which a counsellor may reveal the contact
+        'protocol_steps' => [
+            'Say who you are and that you are calling because the student chose to share this number on SafeSpace.',
+            'Ask if they are safe and whether it is a good time to talk. Never mention posts or messages in front of other people.',
+            'If there is no answer, try again after 10 minutes and ask a second counsellor to try as well. Note what you did on the alert.',
+            'If you believe the student is in immediate danger, follow the university emergency procedure and contact emergency services.',
+        ],
+    ],
+
     // Events that students post themselves. PLACEHOLDERS until the counselling office / supervisor confirm them.
     'events' => [
         'max_pending_per_student' => 3,   // events waiting for a moderator, per student

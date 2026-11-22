@@ -24,6 +24,8 @@ use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\Settings\EmergencyContactController as SettingsEmergencyContactController;
+use App\Http\Controllers\Counsellor\EmergencyContactController as CounsellorEmergencyContactController;
 use App\Http\Controllers\Moderation\EventReviewController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventManagementController;
@@ -177,6 +179,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/requests/{supportRequest}/claim', [CounsellorRequestController::class, 'claim'])->middleware('throttle:30,1')->name('counsellor.requests.claim');
         Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
         Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');
+        Route::post('/safety-events/{safetyEvent}/emergency-contact', [CounsellorEmergencyContactController::class, 'show'])->middleware('throttle:20,1')->name('counsellor.safety-events.contact');
         Route::get('/chat-alerts/{safetyEvent}', [ChatAlertController::class, 'show'])->name('counsellor.chat-alerts.show');
         Route::get('/questions', [QuestionAnswerController::class, 'index'])->name('questions.answer.index');
         Route::get('/questions/{question}', [QuestionAnswerController::class, 'edit'])->name('questions.answer.edit');
@@ -222,4 +225,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/settings/campus', [PreferencesController::class, 'editCampus'])->name('settings.campus.edit');
     Route::put('/settings/campus', [PreferencesController::class, 'updateCampus'])->middleware('throttle:20,1')->name('settings.campus');
     Route::get('/settings/data-access', DataAccessController::class)->name('settings.data-access');
+    Route::middleware('role:student,peer_supporter')->group(function () {
+        Route::get('/settings/emergency-contact', [SettingsEmergencyContactController::class, 'edit'])->name('settings.emergency.edit');
+        Route::put('/settings/emergency-contact', [SettingsEmergencyContactController::class, 'update'])->middleware('throttle:10,1')->name('settings.emergency');
+        Route::delete('/settings/emergency-contact', [SettingsEmergencyContactController::class, 'destroy'])->middleware('throttle:10,1')->name('settings.emergency.destroy');
+    });
 });

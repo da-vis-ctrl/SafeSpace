@@ -52,6 +52,12 @@
                         @if (! $source)<span>The content has since been deleted</span>@endif
                     </div>
                     @if ($link)<a href="{{ $link }}">Open</a>@endif
+                    @if ($alert->user?->emergencyContact && config('safespace.emergency_contact.enabled') && $alert->level->isAtLeast(\App\Enums\SafetyLevel::from(config('safespace.emergency_contact.min_level', 'HIGH'))) && in_array($alert->status, ['open', 'acknowledged'], true))
+                        <form method="POST" action="{{ route('counsellor.safety-events.contact', $alert) }}" class="inline-form">
+                            @csrf
+                            <button class="btn-link" type="submit">This student left an emergency contact: view it (recorded)</button>
+                        </form>
+                    @endif
                     @if ($source && $alert->source_type === 'support_request' && auth()->user()->can('claim', $source))
                         <form method="POST" action="{{ route('counsellor.requests.claim', $source) }}" class="inline-form">
                             @csrf

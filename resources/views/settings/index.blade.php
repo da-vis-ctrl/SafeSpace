@@ -19,6 +19,14 @@
             <span class="go" aria-hidden="true">&rsaquo;</span>
         </a>
     </li>
+    @if (\App\Support\StudentArea::allows($user) && config('safespace.emergency_contact.enabled'))
+    <li>
+        <a href="{{ route('settings.emergency.edit') }}">
+            <span><span class="what">Emergency contact</span><span class="detail">{{ $user->emergencyContact ? 'Saved' : 'Optional' }} · Only counsellors, only for a serious alert, always recorded</span></span>
+            <span class="go" aria-hidden="true">&rsaquo;</span>
+        </a>
+    </li>
+    @endif
     <li>
         <a href="{{ route('settings.alias.edit') }}">
             <span><span class="what">Change alias</span><span class="detail">Currently {{ $user->alias }}</span></span>
