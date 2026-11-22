@@ -21,6 +21,9 @@
                         <span>{{ $event->starts_at->format('D j M Y, g:i a') }}</span>
                         <span>{{ $event->interested_users_count }} interested</span>
                         @unless ($event->is_published)<span class="badge badge-plain">Draft</span>@endunless
+                        @if ($event->is_community)<span class="badge badge-plain">Student event</span>@endif
+                        @if ($event->approval === 'pending')<span class="badge badge-warn">Waiting for review</span>@endif
+                        @if ($event->approval === 'rejected')<span class="badge badge-warn">Not approved</span>@endif
                         @if ($event->starts_at->isPast())<span class="badge badge-plain">Past</span>@endif
                     </span>
                 </span>

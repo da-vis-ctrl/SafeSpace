@@ -6,6 +6,7 @@ use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Conversation;
 use App\Models\Post;
+use App\Models\WellnessEvent;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,12 @@ class AccountDeletion
                 $q->where('reportable_type', (new ChatMessage)->getMorphClass())
                     ->whereIn('reportable_id', ChatMessage::whereIn('conversation_id', $conversationIds)->pluck('id'));
             })->delete();
+
+            // Events this student posted go with them, including their posters.
+            WellnessEvent::where('organiser_id', $user->id)->where('is_community', true)->get()->each(function (WellnessEvent $event) {
+                $event->reports()->delete();
+                $event->delete();
+            });
 
             // Sign out every device.
             DB::table('sessions')->where('user_id', $user->id)->delete();

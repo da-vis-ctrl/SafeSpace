@@ -18,7 +18,7 @@
 @section('content')
 <a class="back" href="{{ route('help') }}">&larr; Get help now</a>
 <h1>Places that can help</h1>
-<p class="muted" style="margin:0">Counselling, clinics, hospitals and helplines confirmed by the university counselling office.</p>
+<p class="muted" style="margin:0">Helplines, counselling, clinics and hospitals. Each one was either confirmed by the counselling office or checked against a public source, and says which.</p>
 
 <div class="notice">
     <strong>Calling, WhatsApp and maps open outside SafeSpace.</strong>
@@ -57,6 +57,7 @@
                     @if ($place->campus)<span>{{ $place->campus->name }}</span>@endif
                     <span class="distance" data-distance></span>
                 </div>
+                @include('partials.listing-source', ['place' => $place])
                 <div class="place-actions">
                     @if ($place->telHref())<a class="btn btn-sm" href="{{ $place->telHref() }}">Call {{ $place->phone }}</a>@endif
                     @if ($place->whatsappHref())<a class="btn btn-ghost btn-sm" href="{{ $place->whatsappHref() }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>@endif

@@ -13,6 +13,8 @@
     .event-row h3 { margin: 0; }
     .event-row h3 a { color: var(--ink); text-decoration: none; }
     .event-row h3 a:hover { color: var(--green); }
+    .event-main { display: flex; gap: 14px; align-items: flex-start; }
+    .event-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); flex: none; }
     .event-side { text-align: right; }
     .event-side form { margin: 6px 0 0; }
     .tabs-inline { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 14px; }
@@ -26,11 +28,20 @@
 <div class="spread" style="align-items:flex-start">
     <div>
         <h1>Wellness events</h1>
-        <p class="muted" style="margin:0">Workshops, support groups and activities from the counselling office. Saying you're interested is anonymous: only the number of interested students is shown.</p>
+        <p class="muted" style="margin:0">Workshops, support groups and activities from the counselling office and from other students. Saying you're interested is anonymous: only the number of interested students is shown.</p>
     </div>
-    @if (auth()->user()->hasRole(\App\Enums\Role::Counsellor, \App\Enums\Role::Admin))
-        <a class="btn btn-ghost" style="margin-top:4px" href="{{ route('events.manage') }}">Manage events</a>
-    @endif
+    <div class="row" style="margin-top:4px">
+        @if (\App\Support\StudentArea::allows(auth()->user()))
+            <a class="btn" style="margin:0" href="{{ route('events.submit') }}">Post an event</a>
+            <a class="btn btn-ghost" style="margin:0" href="{{ route('events.mine') }}">My events</a>
+        @endif
+        @if (auth()->user()->hasRole(\App\Enums\Role::Counsellor, \App\Enums\Role::Admin))
+            <a class="btn btn-ghost" style="margin:0" href="{{ route('events.manage') }}">Manage events</a>
+        @endif
+        @if (auth()->user()->hasRole(\App\Enums\Role::Moderator, \App\Enums\Role::Admin))
+            <a class="btn btn-ghost" style="margin:0" href="{{ route('events.review') }}">Review student events</a>
+        @endif
+    </div>
 </div>
 
 @if ($myCampus)
@@ -48,13 +59,17 @@
             @foreach ($events as $event)
                 <li class="event-row">
                     <span class="event-date" aria-hidden="true"><strong>{{ $event->starts_at->format('j') }}</strong><span>{{ $event->starts_at->format('M') }}</span></span>
-                    <div>
+                    <div class="event-main">
+                        @if ($event->hasPoster())<img class="event-thumb" src="{{ route('events.poster', $event) }}" alt="{{ $event->poster_alt }}" loading="lazy">@endif
+                        <div>
                         <h3><a href="{{ route('events.show', $event) }}">{{ $event->title }}</a></h3>
                         <div class="meta" style="margin-top:4px">
                             <span class="badge badge-accent">{{ $event->categoryLabel() }}</span>
+                            @if ($event->is_community)<span class="badge badge-plain">Posted by a student</span>@endif
                             <span>{{ $event->starts_at->format('g:i a') }}@if ($event->ends_at) to {{ $event->ends_at->format('g:i a') }}@endif</span>
                             <span>{{ $event->location }}</span>
                             @if ($event->campus)<span>{{ $event->campus->name }}</span>@endif
+                        </div>
                         </div>
                     </div>
                     <div class="event-side">

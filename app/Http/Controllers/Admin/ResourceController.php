@@ -13,7 +13,8 @@ use Illuminate\View\View;
 
 /**
  * Admins enter help contacts and places ON BEHALF of the counselling office.
- * SAFETY: "verified" may be ticked only after the counselling office has confirmed the details.
+ * SAFETY: "confirmed" may be ticked only after the details were confirmed with the counselling office, or (for a
+ * publicly listed entry) checked against the public source written on the entry, with the date.
  */
 class ResourceController extends Controller
 {
@@ -26,7 +27,7 @@ class ResourceController extends Controller
 
     public function create(): View
     {
-        return view('admin.resources.form', ['resource' => new WellnessResource(['is_active' => true, 'category' => 'counselling']), 'campuses' => Campus::active()->get()]);
+        return view('admin.resources.form', ['resource' => new WellnessResource(['is_active' => true, 'category' => 'counselling', 'listing_basis' => 'office']), 'campuses' => Campus::active()->get()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -66,12 +67,20 @@ class ResourceController extends Controller
             'opening_hours' => ['nullable', 'string', 'max:150'],
             'campus_id' => ['nullable', Rule::exists('campuses', 'id')],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'listing_basis' => ['nullable', Rule::in(['office', 'public'])],
+            'source_url' => ['nullable', 'url:https', 'max:255', 'required_if:listing_basis,public'],
+            'last_checked_on' => ['nullable', 'date', 'before_or_equal:today', 'required_if:listing_basis,public'],
             'confirmed' => ['nullable', 'boolean'],
         ], [
             'phone.regex' => 'Use only numbers, spaces, +, -, / and brackets.',
             'whatsapp.regex' => 'Use only numbers, spaces, + and -. Include the country code, e.g. +254.',
             'url.url' => 'Enter a full secure web address starting with https://',
+            'source_url.url' => 'Enter a full secure web address starting with https://',
+            'source_url.required_if' => 'For a publicly listed entry, add the page where you checked the details.',
+            'last_checked_on.required_if' => 'For a publicly listed entry, say the date you checked the details.',
         ]);
+
+        $data['listing_basis'] = $data['listing_basis'] ?? 'office';
 
         $wasVerified = (bool) $resource->is_verified;
         $verified = $request->boolean('confirmed');
@@ -85,7 +94,7 @@ class ResourceController extends Controller
         ])->save();
 
         if ($verified !== $wasVerified) {
-            AuditLog::record($request->user(), $verified ? 'RESOURCE_VERIFIED' : 'RESOURCE_UNVERIFIED', $resource, 'Confirmed with the counselling office');
+            AuditLog::record($request->user(), $verified ? 'RESOURCE_VERIFIED' : 'RESOURCE_UNVERIFIED', $resource, $resource->isPublicListing() ? 'Checked against a public source' : 'Confirmed with the counselling office');
         }
     }
 }

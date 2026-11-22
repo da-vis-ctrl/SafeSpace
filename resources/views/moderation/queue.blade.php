@@ -15,15 +15,15 @@
 
 @section('content')
 <h1>Moderation</h1>
-<p class="muted">Reported posts, replies and chat messages. You see only what was reported: never journals, mood check-ins, counselling conversations or whole chats.</p>
+<p class="muted">Reported posts, replies, chat messages and student events. New student events waiting for approval are in <a href="{{ route('events.review') }}">Review events</a>. You see only what was reported: never journals, mood check-ins, counselling conversations or whole chats.</p>
 
 <h2 style="margin-top:24px">Reported <span class="muted" style="font-weight:400">({{ $items->count() }})</span></h2>
 @forelse ($items as $row)
     @php
         $item = $row['item'];
-        $label = ['post' => 'Room post', 'comment' => 'Room reply', 'chat_message' => 'Chat message'][$row['type']];
-        $author = $row['type'] === 'chat_message' ? $item->sender : $item->author;
-        $text = $row['type'] === 'post' ? $item->title . "\n\n" . $item->body : $item->body;
+        $label = ['post' => 'Room post', 'comment' => 'Room reply', 'chat_message' => 'Chat message', 'event' => 'Student event'][$row['type']];
+        $author = match ($row['type']) { 'chat_message' => $item->sender, 'event' => $item->organiser, default => $item->author };
+        $text = match ($row['type']) { 'post' => $item->title . "\n\n" . $item->body, 'event' => $item->title . "\n\n" . $item->description, default => $item->body };
     @endphp
     <div class="card reported" style="margin-top:12px">
         <div class="spread">
@@ -36,7 +36,9 @@
                 <li>{{ config('safespace.report_reasons.' . $report->reason, $report->reason) }}@if ($report->details): <span class="muted">"{{ $report->details }}"</span>@endif <span class="muted">{{ $report->created_at->diffForHumans() }}</span></li>
             @endforeach
         </ul>
-        @if ($row['type'] !== 'chat_message' && $item->status === 'visible')
+        @if ($row['type'] === 'event' && $item->isVisible())
+            <p style="margin:8px 0 0"><a href="{{ route('events.show', $item) }}">See the event</a></p>
+        @elseif ($row['type'] !== 'chat_message' && $row['type'] !== 'event' && $item->status === 'visible')
             @php $postForLink = $row['type'] === 'post' ? $item : $item->post; @endphp
             <p style="margin:8px 0 0"><a href="{{ route('posts.show', $postForLink) }}@if ($row['type'] === 'comment')#reply-{{ $item->public_id }}@endif">See it in the room</a></p>
         @endif
@@ -46,7 +48,7 @@
             <input type="hidden" name="item" value="{{ $item->public_id }}">
             <label for="note-{{ $item->public_id }}" style="position:absolute; left:-9999px">Reason for the record</label>
             <input id="note-{{ $item->public_id }}" name="note" type="text" maxlength="255" placeholder="Reason for the record (optional)">
-            <button type="submit" name="decision" value="hide" class="btn btn-danger">{{ $row['type'] === 'chat_message' ? 'Remove message' : 'Hide' }}</button>
+            <button type="submit" name="decision" value="hide" class="btn btn-danger">{{ $row['type'] === 'chat_message' ? 'Remove message' : ($row['type'] === 'event' ? 'Take down' : 'Hide') }}</button>
             <button type="submit" name="decision" value="dismiss" class="btn btn-ghost">Dismiss</button>
         </form>
     </div>

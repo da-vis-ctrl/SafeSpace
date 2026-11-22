@@ -19,7 +19,7 @@
                     <span>{{ ucfirst(str_replace('_', ' ', $resource->category)) }}</span>
                     @if ($resource->service_type)<span>In directory as {{ config('safespace.service_types.' . $resource->service_type) }}</span>@endif
                     @if ($resource->is_verified)
-                        <span class="badge">Confirmed {{ $resource->verified_at?->format('j M Y') }}</span>
+                        <span class="badge">{{ $resource->isPublicListing() ? 'Public listing' : 'Confirmed' }} {{ ($resource->isPublicListing() ? $resource->last_checked_on : $resource->verified_at)?->format('j M Y') }}</span>
                     @else
                         <span class="badge badge-warn">Not confirmed</span>
                     @endif

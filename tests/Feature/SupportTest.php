@@ -54,7 +54,9 @@ it('shows only active crisis-panel contacts in the crisis panel', function () {
 it('seeds unverified resources and two scripted counselling requests', function () {
     $this->seed();
 
-    expect(WellnessResource::count())->toBe(6)
-        ->and(WellnessResource::where('is_verified', true)->count())->toBe(0) // nothing verified until counselling confirms
+    // The scripted demo entries stay unverified until counselling confirms them. (The real public
+    // helplines from PublicDirectorySeeder are separate: is_seed = false, each with its own source.)
+    expect(WellnessResource::where('is_seed', true)->count())->toBe(6)
+        ->and(WellnessResource::where('is_seed', true)->where('is_verified', true)->count())->toBe(0)
         ->and(SupportRequest::count())->toBe(2);
 });

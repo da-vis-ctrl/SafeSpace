@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
 use App\Models\Campus;
 use App\Models\WellnessEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /** Students browse upcoming wellness events and say they're interested. */
@@ -35,7 +37,7 @@ class EventController extends Controller
 
     public function show(Request $request, WellnessEvent $wellnessEvent): View
     {
-        abort_unless($wellnessEvent->is_published, 404);
+        abort_unless($wellnessEvent->isVisible(), 404);
 
         return view('events.show', [
             'event' => $wellnessEvent->loadCount('interestedUsers')->load(['campus:id,name', 'organiser:id,alias']),
@@ -43,10 +45,31 @@ class EventController extends Controller
         ]);
     }
 
+    /**
+     * The poster picture. Served through here (not a public link) so a poster waiting for approval can only be
+     * seen by the student who posted it and by the people who review events.
+     */
+    public function poster(Request $request, WellnessEvent $wellnessEvent): Response
+    {
+        $me = $request->user();
+        $mayView = $wellnessEvent->isVisible()
+            || (int) $wellnessEvent->organiser_id === $me->id
+            || $me->hasRole(Role::Moderator, Role::Admin, Role::Counsellor);
+
+        abort_unless($mayView && $wellnessEvent->hasPoster() && Storage::disk('local')->exists($wellnessEvent->poster_path), 404);
+
+        return response(Storage::disk('local')->get($wellnessEvent->poster_path), 200, [
+            'Content-Type' => 'image/jpeg',
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
     /** Toggle "I'm interested". Only the count is ever shown to anyone. */
     public function interest(Request $request, WellnessEvent $wellnessEvent): RedirectResponse
     {
-        abort_unless($wellnessEvent->is_published, 404);
+        abort_unless($wellnessEvent->isVisible(), 404);
 
         $result = $wellnessEvent->interestedUsers()->toggle($request->user()->id);
 
@@ -56,7 +79,7 @@ class EventController extends Controller
     /** "Add to my calendar": a standard .ics file that works with phone and computer calendars. */
     public function calendar(WellnessEvent $wellnessEvent): Response
     {
-        abort_unless($wellnessEvent->is_published, 404);
+        abort_unless($wellnessEvent->isVisible(), 404);
 
         $escape = fn (?string $text) => str_replace(["\\", ';', ',', "\r\n", "\n"], ['\\\\', '\;', '\,', '\n', '\n'], (string) $text);
         $stamp = fn ($date) => $date->clone()->utc()->format('Ymd\THis\Z');

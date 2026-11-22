@@ -6,13 +6,14 @@ use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\WellnessEvent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Reporting a post, reply or chat message to the moderators.
+ * Reporting a post, reply, chat message or student-posted event to the moderators.
  * PRIVACY: the author is never told who reported them. For chats, a moderator sees ONLY the reported message.
  */
 class ReportController extends Controller
@@ -20,7 +21,7 @@ class ReportController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'type' => ['required', Rule::in(['post', 'comment', 'chat_message'])],
+            'type' => ['required', Rule::in(['post', 'comment', 'chat_message', 'event'])],
             'item' => ['required', 'string', 'max:26'],
             'reason' => ['required', Rule::in(array_keys(config('safespace.report_reasons')))],
             'details' => ['nullable', 'string', 'max:500'],
@@ -51,7 +52,7 @@ class ReportController extends Controller
 
     private function findReportable(string $type, string $publicId): ?Model
     {
-        $class = ['post' => Post::class, 'comment' => Comment::class, 'chat_message' => ChatMessage::class][$type];
+        $class = ['post' => Post::class, 'comment' => Comment::class, 'chat_message' => ChatMessage::class, 'event' => WellnessEvent::class][$type];
 
         return $class::where('public_id', $publicId)->first();
     }
@@ -63,6 +64,7 @@ class ReportController extends Controller
             $item instanceof Post => $item->status === 'visible' && (int) $item->user_id !== $me->id,
             $item instanceof Comment => $item->status === 'visible' && $item->post?->status === 'visible' && (int) $item->user_id !== $me->id,
             $item instanceof ChatMessage => $item->conversation?->involves($me) && (int) $item->sender_id !== $me->id && ! $item->is_removed,
+            $item instanceof WellnessEvent => $item->is_community && $item->isVisible() && (int) $item->organiser_id !== $me->id,
             default => false,
         };
     }

@@ -88,6 +88,25 @@
             </div>
         </div>
 
+        <div class="grid-2" style="margin-top:0">
+            <div>
+                <label for="listing_basis">Where do these details come from?</label>
+                <select id="listing_basis" name="listing_basis">
+                    <option value="office" @selected(old('listing_basis', $resource->listing_basis ?? 'office') === 'office')>The counselling office</option>
+                    <option value="public" @selected(old('listing_basis', $resource->listing_basis) === 'public')>A public source (the service's own page or a public listing)</option>
+                </select>
+            </div>
+            <div>
+                <label for="last_checked_on">Date checked <span class="muted">(public sources)</span></label>
+                <input id="last_checked_on" name="last_checked_on" type="date" value="{{ old('last_checked_on', $resource->last_checked_on?->format('Y-m-d')) }}" @error('last_checked_on') aria-invalid="true" @enderror>
+                @error('last_checked_on') <p class="error">{{ $message }}</p> @enderror
+            </div>
+        </div>
+        <label for="source_url">Source page <span class="muted">(public sources: where you checked the details)</span></label>
+        <input id="source_url" name="source_url" type="url" maxlength="255" value="{{ old('source_url', $resource->source_url) }}" placeholder="https://" @error('source_url') aria-invalid="true" @enderror>
+        @error('source_url') <p class="error">{{ $message }}</p> @enderror
+        <p class="hint">Students see "Publicly listed", the date and a link to this page. Numbers and hours change, so check again from time to time.</p>
+
         <label for="body">Full text <span class="muted">(self-help guides and articles)</span></label>
         <textarea id="body" name="body" rows="4" maxlength="5000">{{ old('body', $resource->body) }}</textarea>
 
@@ -95,7 +114,7 @@
         <label class="check"><input type="checkbox" name="show_in_crisis_panel" value="1" @checked(old('show_in_crisis_panel', $resource->show_in_crisis_panel))><span>Show on the "Get help now" page</span></label>
         <div class="danger-box" style="margin-top:16px">
             <label class="check" style="margin:0"><input type="checkbox" name="confirmed" value="1" @checked(old('confirmed', $resource->is_verified))>
-                <span><strong>The counselling office has confirmed these details.</strong> Only confirmed entries are shown to students. Never tick this for details you haven't checked with them.</span></label>
+                <span><strong>These details are confirmed.</strong> Tick this only if the counselling office confirmed them, or, for a public source, you checked them against the source page above. Only confirmed entries are shown to students.</span></label>
         </div>
 
         <button type="submit" class="btn">{{ $resource->exists ? 'Save changes' : 'Add entry' }}</button>

@@ -15,6 +15,7 @@ class WellnessResource extends Model
         'category', 'title', 'description', 'body', 'phone', 'url',
         'is_verified', 'show_in_crisis_panel', 'is_active', 'sort_order',
         'service_type', 'address', 'latitude', 'longitude', 'whatsapp', 'opening_hours', 'campus_id',
+        'listing_basis', 'source_url', 'last_checked_on',
     ];
 
     protected function casts(): array
@@ -27,12 +28,19 @@ class WellnessResource extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'verified_at' => 'datetime',
+            'last_checked_on' => 'date',
         ];
     }
 
     public function campus(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Campus::class);
+    }
+
+    /** Taken from a public source (a service's own page or a public listing) rather than confirmed by the counselling office. */
+    public function isPublicListing(): bool
+    {
+        return $this->listing_basis === 'public';
     }
 
     /** Places and services in the help directory: verified, active, with a service type. */

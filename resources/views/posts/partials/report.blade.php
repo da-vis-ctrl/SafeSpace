@@ -1,8 +1,8 @@
 {{-- "Report" for something someone else wrote. The author is never told who reported it. --}}
 @php
     $me = auth()->user();
-    $ownerId = $type === 'chat_message' ? (int) $item->sender_id : (int) $item->user_id;
-    $visible = $type === 'chat_message' ? ! $item->is_removed : $item->status === 'visible';
+    $ownerId = match ($type) { 'chat_message' => (int) $item->sender_id, 'event' => (int) $item->organiser_id, default => (int) $item->user_id };
+    $visible = match ($type) { 'chat_message' => ! $item->is_removed, 'event' => $item->isVisible(), default => $item->status === 'visible' };
 @endphp
 @if ($ownerId !== $me->id && $visible)
     <details class="report" @if ($compact ?? false) style="margin-top:4px" @endif>

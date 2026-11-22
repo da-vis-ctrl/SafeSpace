@@ -8,13 +8,14 @@ use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\WellnessEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * The moderation queue: reported posts, replies and chat messages.
+ * The moderation queue: reported posts, replies, chat messages and student-posted events.
  * PRIVACY: moderators see the reported item only. No journals, moods, counselling content or whole chats.
  */
 class QueueController extends Controller
@@ -38,18 +39,21 @@ class QueueController extends Controller
     public function decide(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'type' => ['required', Rule::in(['post', 'comment', 'chat_message'])],
+            'type' => ['required', Rule::in(['post', 'comment', 'chat_message', 'event'])],
             'item' => ['required', 'string', 'max:26'],
             'decision' => ['required', Rule::in(['hide', 'dismiss'])],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $class = ['post' => Post::class, 'comment' => Comment::class, 'chat_message' => ChatMessage::class][$data['type']];
+        $class = ['post' => Post::class, 'comment' => Comment::class, 'chat_message' => ChatMessage::class, 'event' => WellnessEvent::class][$data['type']];
         $item = $class::where('public_id', $data['item'])->firstOrFail();
         $me = $request->user();
 
         if ($data['decision'] === 'hide') {
-            if ($item instanceof ChatMessage) {
+            if ($item instanceof WellnessEvent) {
+                // Taken down: the poster sees it as turned down, with the reason.
+                $item->forceFill(['approval' => 'rejected', 'reviewed_by' => $me->id, 'reviewed_at' => now(), 'review_note' => $data['note'] ?? 'Removed after a report'])->save();
+            } elseif ($item instanceof ChatMessage) {
                 $item->forceFill(['is_removed' => true, 'body' => '[removed]'])->save();   // the text is wiped
             } else {
                 $item->forceFill(['status' => 'hidden'])->save();

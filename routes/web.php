@@ -23,6 +23,8 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
+use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\Moderation\EventReviewController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\HelpDirectoryController;
@@ -145,6 +147,17 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Wellness events
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    // Students post their own events. Nothing is public until a moderator approves it.
+    Route::middleware('role:student,peer_supporter')->group(function () {
+        Route::get('/events/submit', [CommunityEventController::class, 'create'])->name('events.submit');
+        Route::post('/events/submit', [CommunityEventController::class, 'store'])->middleware('throttle:5,60')->name('events.submit.store');
+        Route::get('/events/mine', [CommunityEventController::class, 'mine'])->name('events.mine');
+        Route::delete('/events/mine/{wellnessEvent}', [CommunityEventController::class, 'withdraw'])->middleware('throttle:20,1')->name('events.withdraw');
+    });
+    Route::middleware('role:moderator,admin')->group(function () {
+        Route::get('/events/review', [EventReviewController::class, 'index'])->name('events.review');
+        Route::post('/events/review/{wellnessEvent}', [EventReviewController::class, 'decide'])->middleware('throttle:60,1')->name('events.review.decide');
+    });
     Route::middleware('role:counsellor,admin')->group(function () {
         Route::get('/events/manage', [EventManagementController::class, 'index'])->name('events.manage');
         Route::get('/events/manage/new', [EventManagementController::class, 'create'])->name('events.create');
@@ -154,6 +167,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/events/manage/{wellnessEvent}', [EventManagementController::class, 'destroy'])->middleware('throttle:20,1')->name('events.destroy');
     });
     Route::get('/events/{wellnessEvent}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{wellnessEvent}/poster', [EventController::class, 'poster'])->name('events.poster');
     Route::get('/events/{wellnessEvent}/calendar', [EventController::class, 'calendar'])->name('events.calendar');
     Route::post('/events/{wellnessEvent}/interest', [EventController::class, 'interest'])->middleware('throttle:30,1')->name('events.interest');
 

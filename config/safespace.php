@@ -87,6 +87,13 @@ return [
         'other' => 'Event',
     ],
 
+    // Events that students post themselves. PLACEHOLDERS until the counselling office / supervisor confirm them.
+    'events' => [
+        'max_pending_per_student' => 3,   // events waiting for a moderator, per student
+        'poster_max_kb' => 4096,          // biggest poster upload accepted
+        'poster_max_edge' => 1200,        // posters are shrunk so neither side is longer than this (pixels)
+    ],
+
     // Help directory: kinds of places and services.
     'service_types' => [
         'helpline' => 'Helpline',

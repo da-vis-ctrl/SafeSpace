@@ -40,6 +40,7 @@
                     <strong>{{ $contact->title }}</strong>
                     @if ($contact->description)<span class="muted" style="display:block">{{ $contact->description }}</span>@endif
                     @if ($contact->opening_hours)<span class="muted" style="display:block">{{ $contact->opening_hours }}</span>@endif
+                    @include('partials.listing-source', ['place' => $contact])
                 </span>
                 <span class="actions">
                     @if ($contact->telHref())<a class="btn btn-danger" href="{{ $contact->telHref() }}">Call {{ $contact->phone }}</a>@endif

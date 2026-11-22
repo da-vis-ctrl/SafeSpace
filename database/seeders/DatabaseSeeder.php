@@ -45,6 +45,7 @@ class DatabaseSeeder extends Seeder
             CommunitySeeder::class,
             WellnessSeeder::class,
             ResourceSeeder::class,
+            PublicDirectorySeeder::class,
             CounsellingSeeder::class,
             SafetyTermSeeder::class,
             PeerSupportSeeder::class,
