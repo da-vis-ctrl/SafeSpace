@@ -8,15 +8,18 @@ use Illuminate\Database\Seeder;
 
 class EmergencyContactDemoSeeder extends Seeder
 {
-    /** SCRIPTED demo data (is_seed = true): an obviously fake number, so nobody real is ever called. */
+    /**
+     * Presentation data (is_seed = true). The number comes from DEMO_CONTACT_PHONE in the private .env file, so a
+     * personal number is never committed to the repository.
+     */
     public function run(): void
     {
         $student = User::where('alias', 'DemoStudent')->firstOrFail();
 
         EmergencyContact::forceCreate([
             'user_id' => $student->id,
-            'phone' => '0700 000 000',
-            'school' => 'Demo University (sample)',
+            'phone' => config('safespace.demo.contact_phone'),
+            'school' => config('safespace.demo.contact_school'),
             'consented_at' => now(),
             'is_seed' => true,
         ]);

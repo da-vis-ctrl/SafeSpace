@@ -24,8 +24,7 @@
     </div>
 
     @if (! empty($steps))
-        <h2 style="margin-top:22px">Prototype protocol</h2>
-        <p class="hint" style="margin-top:0">Written for this demo and not agreed with a counselling office. A real service would set its own.</p>
+        <h2 style="margin-top:22px">Suggested steps</h2>
         <ol>
             @foreach ($steps as $step)
                 <li>{{ $step }}</li>

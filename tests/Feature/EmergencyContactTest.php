@@ -119,7 +119,7 @@ it('lets a counsellor view the contact for an open high-risk alert, and records 
 
     $this->actingAs($counsellor)->get('/counsellor')->assertSee('left an emergency contact');
     $this->actingAs($counsellor)->post("/counsellor/safety-events/{$alert->public_id}/emergency-contact")
-        ->assertOk()->assertSee('0712 345 678')->assertSee('Demo campus')->assertSee('not verified')->assertSee('Prototype protocol')->assertSee('tel:0712345678', false);
+        ->assertOk()->assertSee('0712 345 678')->assertSee('Demo campus')->assertSee('not verified')->assertSee('Suggested steps')->assertSee('tel:0712345678', false);
 
     expect(AuditLog::where('action', 'EMERGENCY_CONTACT_VIEWED')->where('actor_id', $counsellor->id)->where('target_type', 'User')->where('target_id', $student->id)->exists())->toBeTrue();
 
@@ -170,4 +170,15 @@ it('never puts the number on pages other people can open', function () {
     }
     $this->actingAs(User::factory()->create(['role' => Role::Counsellor]))->get('/counsellor')->assertDontSee('0712 345 678')->assertDontSee('Secret Demo School');
     $this->actingAs(User::factory()->create(['role' => Role::Moderator]))->get('/moderation')->assertDontSee('0712 345 678');
+});
+
+it('takes the demo contact from the private settings, with a harmless placeholder if none is set', function () {
+    User::factory()->create(['alias' => 'DemoStudent']);
+
+    config(['safespace.demo.contact_phone' => '0711 222 333', 'safespace.demo.contact_school' => 'Test School']);
+    (new \Database\Seeders\EmergencyContactDemoSeeder())->run();
+
+    $contact = EmergencyContact::sole();
+    expect($contact->phone)->toBe('0711 222 333')->and($contact->school)->toBe('Test School')->and($contact->is_seed)->toBeTrue();
+    expect(str_replace('0700 000 000', '', file_get_contents(base_path('config/safespace.php'))))->not->toMatch('/\b0?7\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/');   // no real mobile number lives in code
 });

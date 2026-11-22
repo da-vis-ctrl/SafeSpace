@@ -34,10 +34,10 @@ class PeerSupportSeeder extends Seeder
             ]],
             [$mentor, [
                 'kind' => 'mentor',
-                'display_name' => 'Grace W. (demo mentor)',
+                'display_name' => 'Grace W.',
                 'headline' => 'Graduate who balanced studies, work and family',
                 'story' => "I studied while working part-time and supporting my younger siblings. Money worries and pressure from home were constant. I've learned a lot about asking for help early and planning around a busy life.",
-                'credentials' => 'BSc Psychology graduate, trained peer mentor (demo data)',
+                'credentials' => 'BSc Psychology graduate, trained peer mentor',
                 'topics' => ['money', 'relationships', 'wellbeing'],
             ]],
             [$counsellor, [

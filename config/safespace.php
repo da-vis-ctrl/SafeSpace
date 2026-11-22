@@ -87,10 +87,17 @@ return [
         'other' => 'Event',
     ],
 
+    // Presentation demo: the number and school shown for DemoStudent's emergency contact.
+    // Set DEMO_CONTACT_PHONE in your own .env (never committed). Without it a harmless placeholder is used.
+    'demo' => [
+        'contact_phone' => env('DEMO_CONTACT_PHONE', '0700 000 000'),
+        'contact_school' => env('DEMO_CONTACT_SCHOOL', 'Mount Kenya University, Nairobi Campus'),
+    ],
+
     // OPTIONAL emergency contact: a student may leave a number and school so a counsellor can try to reach them
     // when a high-risk safety alert is raised. Not verified. Shown to counsellors only, one alert at a time, and logged.
-    // PROTOTYPE ASSUMPTIONS: this protocol was written for the demo. It has not been agreed with a counselling
-    // office, and a real deployment would need that agreement first (see the project report).
+    // NOTE FOR THE REPORT: these steps are our own suggested protocol. A real deployment would need the counselling
+    // office to agree or replace them first.
     'emergency_contact' => [
         'enabled' => true,
         'min_level' => 'HIGH',   // alert level from which a counsellor may reveal the contact
