@@ -24,6 +24,7 @@ use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Settings\EmergencyContactController as SettingsEmergencyContactController;
 use App\Http\Controllers\Counsellor\EmergencyContactController as CounsellorEmergencyContactController;
 use App\Http\Controllers\Moderation\EventReviewController;
@@ -199,6 +200,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('admin.home');
         Route::get('/insights', InsightsController::class)->name('admin.insights');
+        Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
+        Route::get('/reports/view', [ReportsController::class, 'show'])->middleware('throttle:20,1')->name('admin.reports.view');
+        Route::get('/reports/spreadsheet', [ReportsController::class, 'csv'])->middleware('throttle:20,1')->name('admin.reports.csv');
         Route::get('/resources', [AdminResourceController::class, 'index'])->name('admin.resources.index');
         Route::get('/resources/new', [AdminResourceController::class, 'create'])->name('admin.resources.create');
         Route::post('/resources', [AdminResourceController::class, 'store'])->middleware('throttle:30,1')->name('admin.resources.store');

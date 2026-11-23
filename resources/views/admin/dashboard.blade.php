@@ -25,6 +25,12 @@
             <span class="go" aria-hidden="true">&rsaquo;</span>
         </a>
     </li>
+    <li>
+        <a href="{{ route('admin.reports') }}">
+            <span><span class="what">Reports</span><span class="detail">Create a wellbeing and usage report. Print, save as PDF, or download the numbers.</span></span>
+            <span class="go" aria-hidden="true">&rsaquo;</span>
+        </a>
+    </li>
     @if (Route::has('admin.insights'))
         <li>
             <a href="{{ route('admin.insights') }}">
