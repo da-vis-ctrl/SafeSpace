@@ -303,3 +303,13 @@ it('does not let you report your own event, a pending one, or a staff event', fu
     $this->actingAs($other)->post('/reports', ['type' => 'event', 'item' => $staff->public_id, 'reason' => 'spam'])->assertNotFound();
     expect(Report::count())->toBe(0);
 });
+
+it('pages through a long list of events on the management page', function () {
+    foreach (range(1, 25) as $i) {
+        WellnessEvent::forceCreate(['title' => "Event $i", 'description' => 'x', 'category' => 'talk', 'location' => 'Hall', 'starts_at' => now()->addDays($i), 'is_published' => true]);
+    }
+    $admin = User::factory()->create(['role' => Role::Admin]);
+
+    $this->actingAs($admin)->get('/events/manage')->assertOk()->assertSee('Older &rarr;', false)->assertDontSee('&larr; Newer', false);
+    $this->actingAs($admin)->get('/events/manage?page=2')->assertOk()->assertSee('&larr; Newer', false)->assertDontSee('Older &rarr;', false);
+});

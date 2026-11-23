@@ -37,6 +37,11 @@
             </li>
         @endforeach
     </ul>
-    <div style="margin-top:12px">{{ $events->links('pagination::simple-default') }}</div>
+    @if ($events->hasPages())
+        <nav class="pager" aria-label="Event pages">
+            @if ($events->previousPageUrl()) <a href="{{ $events->previousPageUrl() }}">&larr; Newer</a> @else <span></span> @endif
+            @if ($events->nextPageUrl()) <a href="{{ $events->nextPageUrl() }}">Older &rarr;</a> @else <span></span> @endif
+        </nav>
+    @endif
 @endif
 @endsection
