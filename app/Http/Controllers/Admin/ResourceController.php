@@ -34,6 +34,7 @@ class ResourceController extends Controller
     {
         $resource = new WellnessResource();
         $this->save($request, $resource);
+        \App\Support\OfflineKit::build();
 
         return redirect()->route('admin.resources.index')->with('status', 'The entry has been added.');
     }
@@ -46,6 +47,8 @@ class ResourceController extends Controller
     public function update(Request $request, WellnessResource $resource): RedirectResponse
     {
         $this->save($request, $resource);
+
+        \App\Support\OfflineKit::build();
 
         return redirect()->route('admin.resources.index')->with('status', 'The entry has been updated.');
     }

@@ -5,9 +5,10 @@
  * messages must not be left on a shared or borrowed phone. Only these public,
  * unchanging files are stored: the fonts, the icons and the offline notice.
  */
-const CACHE = 'safespace-static-v1';
+const CACHE = 'safespace-static-v2';
 const STATIC_FILES = [
     '/offline.html',
+    '/safety-kit.html',
     '/icons/safespace.svg',
     '/icons/icon-192.png',
     '/fonts/AtkinsonHyperlegible-Regular.woff2',

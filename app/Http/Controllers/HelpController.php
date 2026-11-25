@@ -15,7 +15,10 @@ class HelpController extends Controller
      */
     public function __invoke(): View
     {
+        $me = auth()->user();
+
         return view('help', [
+            'trusted' => $me && \App\Support\StudentArea::allows($me) ? \App\Models\SafetyPlan::where('user_id', $me->id)->first() : null,
             'contacts' => WellnessResource::query()
                 ->active()
                 ->crisisPanel()

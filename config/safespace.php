@@ -112,6 +112,9 @@ return [
         ],
     ],
 
+    // Where the offline safety kit page is written (null = public/safety-kit.html).
+    'offline_kit_path' => null,
+
     // Booking a counselling session. PLACEHOLDERS: the counselling office would set these in a real service.
     'booking' => [
         'join_minutes_before' => 10,   // the video link appears this many minutes before a session

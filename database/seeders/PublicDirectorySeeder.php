@@ -130,5 +130,7 @@ class PublicDirectorySeeder extends Seeder
                 'is_seed' => false,
             ])->save();
         }
+
+        \App\Support\OfflineKit::build();   // keep the offline safety kit in step with the list
     }
 }

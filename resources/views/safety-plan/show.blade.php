@@ -40,6 +40,21 @@
                 </li>
             @endforeach
         </ol>
+        <div class="card" style="margin-top:12px">
+            <h2 style="margin-top:0; font-size:1.05rem">Someone I trust <span class="muted">(optional)</span></h2>
+            <p class="why" style="margin:0 0 8px; color:var(--muted)">One person you could text in a hard moment. A "Text them" button will appear on this page and on Get help now. The message is sent from your own phone, not through SafeSpace.</p>
+            <div class="grid-2" style="margin-top:0">
+                <div>
+                    <label for="trusted_name">Their name</label>
+                    <input id="trusted_name" name="trusted_name" type="text" maxlength="60" autocomplete="off" value="{{ old('trusted_name', $plan->trusted_name) }}">
+                </div>
+                <div>
+                    <label for="trusted_phone">Their number</label>
+                    <input id="trusted_phone" name="trusted_phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" value="{{ old('trusted_phone', $plan->trusted_phone) }}" @error('trusted_phone') aria-invalid="true" @enderror>
+                    @error('trusted_phone') <p class="error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </div>
         <button type="submit" class="btn">Save my plan</button>
     </form>
 @else
@@ -58,6 +73,16 @@
             </li>
         @endforeach
     </ol>
+    @if ($plan->hasTrustedPerson())
+        <div class="card card-soft no-print" style="margin-top:16px">
+            <strong>{{ $plan->trusted_name ?: 'Someone I trust' }}</strong>
+            <div class="row" style="margin-top:8px">
+                <a class="btn" style="margin:0" href="{{ $plan->trustedSmsHref() }}">Text them: "I'm not doing okay"</a>
+                <a class="btn btn-ghost" style="margin:0" href="{{ $plan->trustedTelHref() }}">Call them</a>
+            </div>
+            <p class="hint" style="margin:8px 0 0">Opens your own messages or phone app. SafeSpace never sees it.</p>
+        </div>
+    @endif
     <div class="row no-print" style="margin-top:16px">
         <a class="btn" style="margin:0" href="{{ route('safety-plan.show', ['edit' => 1]) }}">Edit my plan</a>
         <button type="button" class="btn btn-ghost" style="margin:0" onclick="window.print()">Print or save as PDF</button>

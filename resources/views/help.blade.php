@@ -26,6 +26,18 @@
     <p class="hint" style="margin-top:8px">{{ config('app.name') }} is not an emergency service.</p>
 </div>
 
+@if (! empty($trusted) && $trusted->hasTrustedPerson())
+    <div class="card card-soft" style="margin-top:20px">
+        <strong>{{ $trusted->trusted_name ?: 'Someone you trust' }}</strong>
+        <div class="row" style="margin-top:8px">
+            <a class="btn" style="margin:0" href="{{ $trusted->trustedSmsHref() }}">Text them: "I'm not doing okay"</a>
+            <a class="btn btn-ghost" style="margin:0" href="{{ $trusted->trustedTelHref() }}">Call them</a>
+        </div>
+    </div>
+@endif
+
+<p style="margin-top:20px"><a class="btn btn-ghost" style="margin:0" href="/safety-kit.html">Open the safety kit</a> <span class="hint">Breathing, grounding and these contacts. Works without internet after you open it once.</span></p>
+
 <h2 style="margin-top:28px">People you can contact</h2>
 @if ($contacts->isEmpty())
     <div class="card">

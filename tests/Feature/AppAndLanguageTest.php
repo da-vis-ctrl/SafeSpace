@@ -38,7 +38,7 @@ it('has a service worker that never stores pages', function () {
     // Everything it stores exists and is public and static.
     preg_match_all("#'(/[^']+)'#", substr($sw, 0, strpos($sw, '];')), $m);
     foreach ($m[1] as $path) {
-        expect($path)->toMatch('#^/(offline\.html|icons/|fonts/)#');
+        expect($path)->toMatch('#^/(offline\.html|safety-kit\.html|icons/|fonts/)#');
         expect(file_exists(public_path(ltrim($path, '/'))))->toBeTrue();
     }
 });
