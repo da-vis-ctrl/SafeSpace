@@ -67,8 +67,11 @@ class EventManagementController extends Controller
             'ends_at' => ['nullable', 'date', 'after:starts_at'],
             'campus_id' => ['nullable', Rule::exists('campuses', 'id')],
             'is_published' => ['nullable', 'boolean'],
+            'contact_phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9\s-]{7,18}$/'],
+            'contact_name' => ['nullable', 'string', 'max:60'],
         ], [
             'ends_at.after' => 'The end time must be after the start time.',
+            'contact_phone.regex' => 'Enter a phone number using digits only (you can start with +254 or 07).',
         ]);
 
         $data['is_published'] = $request->boolean('is_published');

@@ -38,6 +38,9 @@
                 @if ($event->campus)<span>{{ $event->campus->name }}</span>@endif
                 <span>Posted by {{ $event->organiser?->alias ?? 'a deleted account' }}</span>
             </div>
+            @if ($event->contact_phone)
+                <p style="margin:10px 0 0"><span class="badge badge-warn">Check this number</span> {{ $event->contact_name }}: <strong>{{ $event->contact_phone }}</strong> <span class="muted">(the poster says it is a club, office or shared number, not a personal one)</span></p>
+            @endif
             <div class="text" style="margin-top:10px">{{ $event->description }}</div>
             @if ($event->poster_alt)<p class="hint">Poster description: {{ $event->poster_alt }}</p>@endif
 

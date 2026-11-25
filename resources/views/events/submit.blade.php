@@ -11,7 +11,7 @@
 
     <div class="notice">
         <strong>Keep it safe and private.</strong>
-        Your alias is shown as the organiser, never your name. Please don't put phone numbers, emails, links or social media names in the event or on the poster. Say where to meet and when instead.
+        Your alias is shown as the organiser, never your name. Please don't put phone numbers, emails, links or social media names in the description or on the poster. Say where to meet and when instead. A club or office enquiries number can go in its own box below.
     </div>
 
     <form method="POST" action="{{ route('events.submit.store') }}" enctype="multipart/form-data" novalidate>
@@ -61,6 +61,22 @@
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="6" maxlength="3000" required @error('description') aria-invalid="true" @enderror>{{ old('description') }}</textarea>
         @error('description') <p class="error">{{ $message }}</p> @enderror
+
+        <div class="grid-2" style="margin-top:0">
+            <div>
+                <label for="contact_name">Who to ask <span class="muted">(optional)</span></label>
+                <input id="contact_name" name="contact_name" type="text" maxlength="60" value="{{ old('contact_name') }}" placeholder="For example: Drama Club" @error('contact_name') aria-invalid="true" @enderror>
+                @error('contact_name') <p class="error">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label for="contact_phone">Enquiries number <span class="muted">(optional)</span></label>
+                <input id="contact_phone" name="contact_phone" type="tel" inputmode="tel" maxlength="20" value="{{ old('contact_phone') }}" @error('contact_phone') aria-invalid="true" @enderror>
+                @error('contact_phone') <p class="error">{{ $message }}</p> @enderror
+            </div>
+        </div>
+        <label class="check"><input type="checkbox" name="contact_shared" value="1" @checked(old('contact_shared'))><span>This is a club, office or shared number. It is <strong>not my personal number</strong>.</span></label>
+        @error('contact_shared') <p class="error">{{ $message }}</p> @enderror
+        <p class="hint">Everyone who can see the event will see this number, so please never use your own. Leave both blank if you'd rather not add one.</p>
 
         @if ($canUsePosters)
             <label for="poster">Poster <span class="muted">(optional)</span></label>

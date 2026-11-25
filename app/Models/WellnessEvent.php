@@ -18,7 +18,7 @@ class WellnessEvent extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['title', 'description', 'category', 'location', 'starts_at', 'ends_at', 'campus_id', 'is_published'];
+    protected $fillable = ['title', 'description', 'category', 'location', 'starts_at', 'ends_at', 'campus_id', 'is_published', 'contact_phone', 'contact_name'];
 
     protected static function booted(): void
     {
@@ -98,6 +98,14 @@ class WellnessEvent extends Model
     public function isVisible(): bool
     {
         return $this->is_published && $this->approval === 'approved';
+    }
+
+    /** One tap to dial the enquiries number (digits and + only). */
+    public function contactTel(): ?string
+    {
+        $digits = preg_replace('/[^0-9+]/', '', (string) $this->contact_phone);
+
+        return $digits !== '' ? 'tel:' . $digits : null;
     }
 
     public function hasPoster(): bool

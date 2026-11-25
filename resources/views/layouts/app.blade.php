@@ -31,7 +31,9 @@
         ['calm.index', __('Calm tools')],
         ['coping.index', __('Coping toolbox')],
         ['safety-plan.show', __('My safety plan')],
+        ['programmes.index', __('Guided programmes')],
         ['peer.apply', __('Become a peer supporter')],
+        ['academy.index', __('Peer academy')],
     ])->filter(fn ($item) => $isStudentSide && Route::has($item[0]));
 @endphp
 <!DOCTYPE html>

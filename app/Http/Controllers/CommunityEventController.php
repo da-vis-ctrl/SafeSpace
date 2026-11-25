@@ -44,16 +44,22 @@ class CommunityEventController extends Controller
             'campus_id' => ['nullable', Rule::exists('campuses', 'id')],
             'poster' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', "max:$maxKb"],
             'poster_alt' => ['nullable', 'required_with:poster', 'string', 'max:160'],
+            'contact_phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9\s-]{7,18}$/'],
+            'contact_name' => ['nullable', 'required_with:contact_phone', 'string', 'max:60'],
+            'contact_shared' => [Rule::when($request->filled('contact_phone'), ['accepted'], ['nullable'])],
         ], [
             'starts_at.after' => 'Choose a start time in the future.',
             'ends_at.after' => 'The end time must be after the start time.',
+            'contact_phone.regex' => 'Enter a phone number using digits only (you can start with +254 or 07).',
+            'contact_name.required_with' => 'Say whose number it is, for example the club or office name.',
+            'contact_shared.accepted' => 'Please tick the box to confirm this is a club, office or shared number and not your own.',
             'poster.mimes' => 'The poster must be a JPG, PNG or WebP picture.',
             'poster.max' => 'The poster is too big. Please use a picture under ' . round($maxKb / 1024) . ' MB.',
             'poster_alt.required_with' => 'Describe the poster in a few words, for people who use a screen reader.',
         ]);
 
         // PRIVACY: no phone numbers, emails, links or social handles in what everyone can read.
-        foreach (['title', 'description', 'location', 'poster_alt'] as $field) {
+        foreach (['title', 'description', 'location', 'poster_alt', 'contact_name'] as $field) {
             if ($found = ContactInfoFilter::find((string) ($data[$field] ?? ''))) {
                 throw ValidationException::withMessages([$field => "Please take out {$found}. To keep everyone safe, events on SafeSpace can't include contact details."]);
             }
@@ -67,7 +73,7 @@ class CommunityEventController extends Controller
         $posterPath = $request->file('poster') ? PosterStore::store($request->file('poster')) : null;
 
         try {
-            $event = new WellnessEvent(collect($data)->only(['title', 'description', 'category', 'location', 'starts_at', 'ends_at', 'campus_id'])->all());
+            $event = new WellnessEvent(collect($data)->only(['title', 'description', 'category', 'location', 'starts_at', 'ends_at', 'campus_id', 'contact_phone', 'contact_name'])->all());
             $event->forceFill([
                 'organiser_id' => $me->id,
                 'is_community' => true,

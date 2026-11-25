@@ -313,3 +313,91 @@ it('pages through a long list of events on the management page', function () {
     $this->actingAs($admin)->get('/events/manage')->assertOk()->assertSee('Older &rarr;', false)->assertDontSee('&larr; Newer', false);
     $this->actingAs($admin)->get('/events/manage?page=2')->assertOk()->assertSee('&larr; Newer', false)->assertDontSee('Older &rarr;', false);
 });
+
+// ----- Poster cards, filters and enquiries numbers --------------------------------
+
+function approvedEvent(array $o = []): WellnessEvent
+{
+    return WellnessEvent::forceCreate($o + ['title' => 'Open mic', 'description' => 'Bring a friend.', 'category' => 'activity', 'location' => 'Student centre', 'starts_at' => now()->addDays(2), 'is_published' => true, 'approval' => 'approved']);
+}
+
+it('shows the next event as a feature card and the rest as poster cards', function () {
+    approvedEvent(['title' => 'First up', 'starts_at' => now()->addDay()]);
+    approvedEvent(['title' => 'Second one', 'starts_at' => now()->addDays(3)]);
+    approvedEvent(['title' => 'Third one', 'starts_at' => now()->addDays(5)]);
+
+    $this->actingAs(User::factory()->create())->get('/events')->assertOk()->assertSee('Next up')->assertSee('First up')->assertSee('Second one')->assertSee('Third one')->assertSee('More events');
+});
+
+it('shows a poster image when there is one, and a coloured date card when there is not', function () {
+    Storage::fake('local');
+    Storage::disk('local')->put('posters/p.jpg', 'x');
+    $with = approvedEvent(['title' => 'Has poster', 'starts_at' => now()->addDay(), 'poster_path' => 'posters/p.jpg', 'poster_alt' => 'Orange poster for the open mic']);
+    approvedEvent(['title' => 'No poster', 'starts_at' => now()->addDays(2)]);
+
+    $html = $this->actingAs(User::factory()->create())->get('/events')->assertOk()->getContent();
+
+    expect($html)->toContain("/events/{$with->public_id}/poster")->toContain('alt="Orange poster for the open mic"')->toContain('class="art"');
+});
+
+it('filters events by type', function () {
+    approvedEvent(['title' => 'A workshop', 'category' => 'workshop']);
+    approvedEvent(['title' => 'A chat group', 'category' => 'group']);
+    $student = User::factory()->create();
+
+    $this->actingAs($student)->get('/events?category=workshop')->assertSee('A workshop')->assertDontSee('A chat group');
+    $this->actingAs($student)->get('/events?category=group')->assertSee('A chat group')->assertDontSee('A workshop');
+    $this->actingAs($student)->get('/events?category=nonsense')->assertSessionHasErrors('category');
+    $this->actingAs($student)->get('/events?category=talk')->assertOk()->assertSee('Nothing in this category');
+});
+
+it('lets staff add an enquiries number that students can tap to call', function () {
+    $counsellor = User::factory()->create(['role' => Role::Counsellor]);
+
+    $this->actingAs($counsellor)->post('/events/manage', ['title' => 'Wellness fair', 'description' => 'Stalls and talks.', 'category' => 'activity', 'location' => 'Main hall', 'starts_at' => now()->addDays(4)->format('Y-m-d\TH:i'), 'is_published' => '1', 'contact_name' => 'Counselling office', 'contact_phone' => '0712 345 678'])->assertSessionHasNoErrors();
+
+    $event = WellnessEvent::sole();
+    $student = User::factory()->create();
+    $this->actingAs($student)->get('/events')->assertSee('tel:0712345678', false)->assertSee('Counselling office');
+    $this->actingAs($student)->get("/events/{$event->public_id}")->assertSee('Questions?')->assertSee('tel:0712345678', false);
+});
+
+it('checks the staff enquiries number', function () {
+    $counsellor = User::factory()->create(['role' => Role::Counsellor]);
+
+    $this->actingAs($counsellor)->post('/events/manage', ['title' => 'Fair', 'description' => 'x', 'category' => 'activity', 'location' => 'Hall', 'starts_at' => now()->addDays(4)->format('Y-m-d\TH:i'), 'contact_phone' => 'ring me'])->assertSessionHasErrors('contact_phone');
+    expect(WellnessEvent::count())->toBe(0);
+});
+
+it('lets a student add a club number only after confirming it is not personal, and the moderator sees it', function () {
+    $student = User::factory()->create();
+    $base = eventForm(['contact_name' => 'Drama Club', 'contact_phone' => '0712 345 678']);
+
+    $this->actingAs($student)->post('/events/submit', $base)->assertSessionHasErrors('contact_shared');
+    expect(WellnessEvent::count())->toBe(0);
+
+    $this->actingAs($student)->post('/events/submit', $base + ['contact_shared' => '1'])->assertSessionHasNoErrors();
+    $event = WellnessEvent::sole();
+    expect($event->contact_phone)->toBe('0712 345 678')->and($event->contact_name)->toBe('Drama Club')->and($event->approval)->toBe('pending');
+
+    $this->actingAs(User::factory()->create())->get('/events')->assertDontSee('0712 345 678');   // not public until approved
+    $this->actingAs(User::factory()->create(['role' => Role::Moderator]))->get('/events/review')->assertSee('Check this number')->assertSee('0712 345 678');
+
+    $event->forceFill(['approval' => 'approved'])->save();
+    $this->actingAs(User::factory()->create())->get('/events')->assertSee('tel:0712345678', false);
+});
+
+it('needs a name for the number and a valid number', function () {
+    $student = User::factory()->create();
+
+    $this->actingAs($student)->post('/events/submit', eventForm(['contact_phone' => '0712 345 678', 'contact_shared' => '1']))->assertSessionHasErrors('contact_name');
+    $this->actingAs($student)->post('/events/submit', eventForm(['contact_name' => 'Club', 'contact_phone' => 'ring me', 'contact_shared' => '1']))->assertSessionHasErrors('contact_phone');
+    $this->actingAs($student)->post('/events/submit', eventForm(['contact_name' => 'Call 0712 345 678', 'contact_phone' => '0712 345 678', 'contact_shared' => '1']))->assertSessionHasErrors('contact_name');
+    expect(WellnessEvent::count())->toBe(0);
+});
+
+it('still posts fine with no number at all', function () {
+    $this->actingAs(User::factory()->create())->post('/events/submit', eventForm())->assertSessionHasNoErrors();
+
+    expect(WellnessEvent::sole()->contact_phone)->toBeNull();
+});

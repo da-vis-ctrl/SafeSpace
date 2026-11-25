@@ -35,6 +35,18 @@
             </div>
         </div>
 
+        <div class="grid-2" style="margin-top:0">
+            <div>
+                <label for="contact_name">Who to ask <span class="muted">(optional)</span></label>
+                <input id="contact_name" name="contact_name" type="text" maxlength="60" value="{{ old('contact_name', $event->contact_name) }}" placeholder="For example: Counselling office">
+            </div>
+            <div>
+                <label for="contact_phone">Enquiries number <span class="muted">(optional)</span></label>
+                <input id="contact_phone" name="contact_phone" type="tel" inputmode="tel" maxlength="20" value="{{ old('contact_phone', $event->contact_phone) }}" placeholder="For example: 0712 345 678" @error('contact_phone') aria-invalid="true" @enderror>
+                @error('contact_phone') <p class="error">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
         <label for="location">Where</label>
         <input id="location" name="location" type="text" maxlength="150" required value="{{ old('location', $event->location) }}" placeholder="For example: Counselling office, Block B, or Online" @error('location') aria-invalid="true" @enderror>
         @error('location') <p class="error">{{ $message }}</p> @enderror

@@ -17,18 +17,23 @@ class EventController extends Controller
     public function index(Request $request): View
     {
         $me = $request->user();
+        $request->validate(['category' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(config('safespace.event_categories')))]]);
         $campusFilter = $request->query('campus', $me->campus_id ? 'mine' : 'all');
+        $category = $request->query('category');
 
         $events = WellnessEvent::upcoming()
             ->with('campus:id,name')
             ->withCount('interestedUsers')
+            ->when($category, fn ($q) => $q->where('category', $category))
             ->when($campusFilter === 'mine' && $me->campus_id, fn ($q) => $q->where(fn ($q) => $q->where('campus_id', $me->campus_id)->orWhereNull('campus_id')))
             ->get();
 
         $mine = $me->belongsToMany(WellnessEvent::class, 'event_interests')->pluck('wellness_events.id')->all();
 
         return view('events.index', [
-            'groups' => $events->groupBy(fn (WellnessEvent $event) => $event->starts_at->format('Y-m-d')),
+            'events' => $events,
+            'category' => $category,
+            'categories' => config('safespace.event_categories'),
             'interested' => $mine,
             'campusFilter' => $campusFilter,
             'myCampus' => $me->campus_id ? Campus::find($me->campus_id) : null,

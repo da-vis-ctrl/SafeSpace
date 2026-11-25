@@ -23,6 +23,10 @@
             <dt class="muted">Posted by</dt>
             <dd style="margin:0">{{ $event->organiser?->alias ?? 'A student' }}</dd>
         @endif
+        @if ($event->contactTel())
+            <dt class="muted">Questions?</dt>
+            <dd style="margin:0"><a class="btn btn-ghost btn-sm" href="{{ $event->contactTel() }}">Call {{ $event->contact_name ?: $event->contact_phone }}</a> <span class="muted">{{ $event->contact_phone }}</span></dd>
+        @endif
         <dt class="muted">Interested</dt>
         <dd style="margin:0">{{ $event->interested_users_count }} {{ \Illuminate\Support\Str::plural('student', $event->interested_users_count) }}</dd>
     </dl>
