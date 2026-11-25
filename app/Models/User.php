@@ -71,6 +71,11 @@ class User extends Authenticatable
         return $this->hasMany(CopingItem::class);
     }
 
+    public function trainingCompletions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TrainingCompletion::class);
+    }
+
     public function counsellorProfile(): HasOne
     {
         return $this->hasOne(CounsellorProfile::class);

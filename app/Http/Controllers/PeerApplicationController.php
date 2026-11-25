@@ -22,6 +22,9 @@ class PeerApplicationController extends Controller
         return view('peer.apply', [
             'latest' => $me->peerApplications()->latest()->first(),
             'isPeer' => $me->hasRole(Role::PeerSupporter),
+            'academyDone' => \App\Models\TrainingCompletion::modulesPassedBy($me),
+            'academyTotal' => \App\Models\TrainingCompletion::moduleCount(),
+            'academyRequired' => (bool) config('safespace.peer_training.required'),
         ]);
     }
 
@@ -30,6 +33,10 @@ class PeerApplicationController extends Controller
         $me = $request->user();
         abort_unless($me->hasRole(Role::Student), 403);
         abort_if($me->peerApplications()->where('status', 'pending')->exists(), 409, 'You already have an application waiting.');
+
+        if (config('safespace.peer_training.required') && ! \App\Models\TrainingCompletion::hasFinished($me)) {
+            return redirect()->route('academy.index')->with('status', 'Please finish the peer supporter academy first. It takes about half an hour.');
+        }
 
         $data = $request->validate([
             'motivation' => ['required', 'string', 'min:30', 'max:2000'],

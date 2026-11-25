@@ -136,6 +136,10 @@ class PersonalDataExport
                 ? ['phone' => $user->emergencyContact->phone, 'school' => $user->emergencyContact->school, 'saved_at' => $this->date($user->emergencyContact->consented_at)]
                 : null,
 
+            'peer_academy' => $user->trainingCompletions()->get()->map(fn ($t) => [
+                'module' => $t->module, 'best_score_percent' => $t->best_percent, 'passed_on' => $this->date($t->passed_at),
+            ])->all(),
+
             'safety_plan' => $user->safetyPlan
                 ? collect(\App\Models\SafetyPlan::SECTIONS)->mapWithKeys(fn ($s) => [$s => $user->safetyPlan->{$s}])->all()
                 : null,

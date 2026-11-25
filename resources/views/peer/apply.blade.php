@@ -28,6 +28,13 @@
         </div>
     @endif
 
+    @if ($academyRequired)
+        <div class="card {{ $academyDone >= $academyTotal ? 'card-soft' : '' }}" style="margin-bottom:16px">
+            <strong>Peer supporter academy: {{ $academyDone }} of {{ $academyTotal }} modules done</strong>
+            <p style="margin:6px 0 0">@if ($academyDone >= $academyTotal)You've finished the academy, so you can apply below.@else Finish the five short modules before you apply. <a href="{{ route('academy.index') }}">Open the academy</a>.@endif</p>
+        </div>
+    @endif
+
     <div class="grid-2">
         <div class="card">
             <h2>What peer supporters do</h2>

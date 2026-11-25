@@ -13,6 +13,8 @@
             <h2 style="margin:0">{{ $application->user->alias }}</h2>
             <span class="muted">Applied {{ $application->created_at->diffForHumans() }}, member since {{ $application->user->created_at->format('M Y') }}</span>
         </div>
+        @php $modulesDone = \App\Models\TrainingCompletion::modulesPassedBy($application->user); @endphp
+        <p style="margin:8px 0 0"><span class="badge {{ $modulesDone >= \App\Models\TrainingCompletion::moduleCount() ? 'badge-accent' : 'badge-plain' }}">Academy: {{ $modulesDone }} of {{ \App\Models\TrainingCompletion::moduleCount() }} modules passed</span></p>
         <h3 style="margin-top:14px">Why they want to help</h3>
         <div class="text">{{ $application->motivation }}</div>
         @if ($application->experience)

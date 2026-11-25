@@ -24,6 +24,7 @@ use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\Counsellor\TipController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CounsellorDirectoryController;
@@ -142,6 +143,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/ask/{question}', [QuestionController::class, 'destroy'])->middleware('throttle:10,1')->name('questions.destroy');
 
     // Peer supporters and mentors
+    Route::middleware('role:student,peer_supporter')->group(function () {
+        Route::get('/academy', [TrainingController::class, 'index'])->name('academy.index');
+        Route::get('/academy/certificate', [TrainingController::class, 'certificate'])->name('academy.certificate');
+        Route::get('/academy/{slug}', [TrainingController::class, 'show'])->name('academy.show');
+        Route::post('/academy/{slug}', [TrainingController::class, 'submit'])->middleware('throttle:30,1')->name('academy.submit');
+    });
     Route::get('/peer-support', [PeerApplicationController::class, 'show'])->name('peer.apply');
     Route::post('/peer-support', [PeerApplicationController::class, 'store'])->middleware('throttle:5,1')->name('peer.apply.store');
     Route::post('/peer-support/{peerApplication}/withdraw', [PeerApplicationController::class, 'withdraw'])->name('peer.apply.withdraw');

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
+beforeEach(fn () => config(['safespace.peer_training.required' => false]));   // academy has its own tests
+
 function supporter(array $profile = [], array $user = []): SupporterProfile
 {
     $person = User::factory()->create($user + ['role' => Role::PeerSupporter]);
