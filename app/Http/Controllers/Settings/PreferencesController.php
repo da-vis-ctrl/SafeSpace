@@ -19,6 +19,7 @@ class PreferencesController extends Controller
             'themes' => config('safespace.themes'),
             'modes' => config('safespace.color_modes'),
             'locales' => config('safespace.locales'),
+            'textSizes' => config('safespace.text_sizes'),
         ]);
     }
 
@@ -28,14 +29,16 @@ class PreferencesController extends Controller
             'theme' => ['required', Rule::in(array_keys(config('safespace.themes')))],
             'color_mode' => ['required', Rule::in(array_keys(config('safespace.color_modes')))],
             'locale' => ['required', Rule::in(array_keys(config('safespace.locales')))],
+            'text_size' => ['required', Rule::in(array_keys(config('safespace.text_sizes')))],
         ], [
+            'text_size.in' => 'Choose one of the text sizes.',
             'theme.in' => 'Choose one of the colour themes.',
             'color_mode.in' => 'Choose light, dark or match my device.',
             'locale.in' => 'Choose one of the languages.',
         ]);
 
         $user = $request->user();
-        $user->forceFill($data)->save();
+        $user->forceFill($data + ['reduce_motion' => $request->boolean('reduce_motion'), 'high_contrast' => $request->boolean('high_contrast')])->save();
 
         return redirect()->route('settings.appearance.edit')
             ->with('status', __('Your appearance settings have been saved.'));

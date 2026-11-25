@@ -7,6 +7,9 @@
     // Appearance: only known values are ever printed into the page.
     $theme = array_key_exists($me?->theme ?? '', config('safespace.themes')) ? $me->theme : 'forest';
     $mode = array_key_exists($me?->color_mode ?? '', config('safespace.color_modes')) ? $me->color_mode : 'auto';
+    $textSize = array_key_exists($me?->text_size ?? '', config('safespace.text_sizes')) ? $me->text_size : 'normal';
+    $reduceMotion = (bool) ($me?->reduce_motion);
+    $highContrast = (bool) ($me?->high_contrast);
 
     // Main menu. Each item: [route name, label, who can see it]. Missing routes are skipped.
     $isStudentSide = $me && \App\Support\StudentArea::allows($me);
@@ -32,7 +35,7 @@
     ])->filter(fn ($item) => $isStudentSide && Route::has($item[0]));
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}" data-mode="{{ $mode }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}" data-mode="{{ $mode }}" data-text="{{ $textSize }}" data-motion="{{ $reduceMotion ? 'reduce' : 'full' }}" data-contrast="{{ $highContrast ? 'high' : 'normal' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -83,6 +86,19 @@
                 --shadow: none;
             }
         }
+
+        /* ---- Comfort settings (Settings > Appearance) ---- */
+        html[data-text="large"] { font-size: 112.5%; }
+        html[data-text="larger"] { font-size: 125%; }
+        html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        [data-contrast="high"] { --ink: #000; --muted: #2b2b2b; --bg: #fff; --surface: #fff; --line: #4a4a4a; --field: #2b2b2b; --green: var(--pd-l); --green-dark: #0f2a24; }
+        [data-contrast="high"][data-mode="dark"] { --ink: #fff; --muted: #e6e6e6; --bg: #000; --surface: #0b0b0b; --line: #bdbdbd; --field: #e6e6e6; --green: var(--pd-d); --green-dark: #fff; }
+        @media (prefers-color-scheme: dark) {
+            [data-contrast="high"][data-mode="auto"] { --ink: #fff; --muted: #e6e6e6; --bg: #000; --surface: #0b0b0b; --line: #bdbdbd; --field: #e6e6e6; --green: var(--pd-d); --green-dark: #fff; }
+        }
+        [data-contrast="high"] a { text-decoration: underline; }
+        [data-contrast="high"] :focus-visible { outline: 4px solid #f2b84b; outline-offset: 3px; }
+        [data-contrast="high"] .card, [data-contrast="high"] input, [data-contrast="high"] select, [data-contrast="high"] textarea { border-width: 2px; border-color: var(--field); }
 
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }

@@ -46,6 +46,8 @@ class User extends Authenticatable
             'password' => 'hashed',      // hashed automatically when set
             'role' => Role::class,       // always one of the five roles
             'is_seed' => 'boolean',
+            'reduce_motion' => 'boolean',
+            'high_contrast' => 'boolean',
             'last_login_at' => 'datetime',
         ];
     }

@@ -115,6 +115,9 @@ return [
     // Students must finish the peer academy (config/training.php) before they can apply to be a peer supporter.
     'peer_training' => ['required' => true],
 
+    // Text sizes in Settings > Appearance.
+    'text_sizes' => ['normal' => 'Normal', 'large' => 'Large', 'larger' => 'Extra large'],
+
     // Where the offline safety kit page is written (null = public/safety-kit.html).
     'offline_kit_path' => null,
 

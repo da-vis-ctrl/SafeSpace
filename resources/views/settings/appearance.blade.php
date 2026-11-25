@@ -52,6 +52,24 @@
         </fieldset>
 
         <fieldset style="border:0; padding:0; margin:20px 0 0">
+            <legend><strong>Text size</strong></legend>
+            <div class="options">
+                @foreach ($textSizes as $key => $label)
+                    <label class="check"><input type="radio" name="text_size" value="{{ $key }}" @checked(old('text_size', $user->text_size) === $key)><span>{{ $label }}</span></label>
+                @endforeach
+            </div>
+            @error('text_size') <p class="error">{{ $message }}</p> @enderror
+        </fieldset>
+
+        <fieldset style="border:0; padding:0; margin:20px 0 0">
+            <legend><strong>Comfort</strong></legend>
+            <div class="options">
+                <label class="check"><input type="checkbox" name="reduce_motion" value="1" @checked(old('reduce_motion', $user->reduce_motion))><span>Reduce motion: turn off animations and movement</span></label>
+                <label class="check"><input type="checkbox" name="high_contrast" value="1" @checked(old('high_contrast', $user->high_contrast))><span>High contrast: stronger text and borders, underlined links</span></label>
+            </div>
+        </fieldset>
+
+        <fieldset style="border:0; padding:0; margin:20px 0 0">
             <legend><strong>{{ __('Light or dark') }}</strong></legend>
             <div class="options">
                 @foreach ($modes as $key => $label)
