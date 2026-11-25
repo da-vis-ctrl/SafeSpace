@@ -25,6 +25,7 @@
     <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.sessions') }}">My sessions</a>
     <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.availability') }}">My hours</a>
     <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.profile') }}">My profile</a>
+    <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.tips') }}">Room tips</a>
 </div>
 
 <div class="section-head">

@@ -33,7 +33,7 @@
                 <a class="room-card" href="{{ route('rooms.show', $room) }}" style="--room-h: {{ \App\Support\RoomStyle::hue($room->slug) }}">
                     @include('partials.room-icon', ['room' => $room])
                     <span>
-                        <span class="name">{{ $room->name }}</span>
+                        <span class="name">{{ $room->name }}@if ($room->isSeasonal() && $room->season_ends_on) <span class="badge badge-plain" style="margin-left:6px">Open until {{ $room->season_ends_on->format('j M') }}</span>@endif</span>
                         <span class="desc">{{ $room->description }}</span>
                         <span class="activity">
                             <strong>{{ $room->posts_count }}</strong> {{ \Illuminate\Support\Str::plural('post', $room->posts_count) }}@if ($room->posts_max_created_at), latest {{ \Illuminate\Support\Carbon::parse($room->posts_max_created_at)->diffForHumans() }}@endif

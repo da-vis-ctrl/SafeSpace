@@ -118,6 +118,7 @@
     @if ($canReply)
         <form method="POST" action="{{ route('comments.store', $post) }}" class="composer" novalidate>
             @csrf
+            @include('posts.partials.reply-coach')
             <label for="reply-body">Write a reply</label>
             <textarea id="reply-body" name="body" rows="4" maxlength="2000" required
                       placeholder="Share what helped you, or just let them know they're not alone."

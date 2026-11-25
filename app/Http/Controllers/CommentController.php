@@ -14,7 +14,7 @@ class CommentController extends Controller
     public function store(StoreCommentRequest $request, Post $post, SafetyScreener $screener): RedirectResponse
     {
         $me = $request->user();
-        abort_unless($me->can('view', $post) && $post->room?->is_active, 404);
+        abort_unless($me->can('view', $post) && $post->room?->isOpen(), 404);
         abort_unless($me->can('reply', $post), 403);
 
         $comment = new Comment($request->validated());

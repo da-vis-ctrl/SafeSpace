@@ -24,6 +24,7 @@ use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\Counsellor\TipController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CounsellorDirectoryController;
 use App\Http\Controllers\Counsellor\ProfileController as CounsellorProfileController;
@@ -194,6 +195,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/time-off', [AvailabilityController::class, 'storeOff'])->middleware('throttle:30,1')->name('counsellor.timeoff.store');
         Route::delete('/time-off/{off}', [AvailabilityController::class, 'destroyOff'])->middleware('throttle:30,1')->name('counsellor.timeoff.destroy');
         Route::get('/sessions', [CounsellorSessionController::class, 'index'])->name('counsellor.sessions');
+        Route::get('/tips', [TipController::class, 'index'])->name('counsellor.tips');
+        Route::post('/tips', [TipController::class, 'store'])->middleware('throttle:30,1')->name('counsellor.tips.store');
+        Route::delete('/tips/{tip}', [TipController::class, 'destroy'])->middleware('throttle:30,1')->name('counsellor.tips.destroy');
         Route::post('/requests/{supportRequest}/claim', [CounsellorRequestController::class, 'claim'])->middleware('throttle:30,1')->name('counsellor.requests.claim');
         Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
         Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');

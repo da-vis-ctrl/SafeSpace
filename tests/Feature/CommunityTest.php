@@ -41,10 +41,10 @@ it('removes a student\'s posts when they delete their account', function () {
     expect(Post::count())->toBe(0);
 });
 
-it('seeds six placeholder rooms and scripted posts that are all marked as test data', function () {
+it('seeds the scripted rooms and posts that are all marked as test data', function () {
     $this->seed();
 
-    expect(Room::count())->toBe(6)
+    expect(Room::count())->toBe(10)
         ->and(Post::count())->toBe(8)
         ->and(Post::where('is_seed', false)->count())->toBe(0);
 });

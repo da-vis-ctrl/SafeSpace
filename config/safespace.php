@@ -15,6 +15,9 @@ return [
         'support' => 'Sending support',
         'relate' => 'I relate',
         'hug' => 'Virtual hug',
+        'pole' => 'Pole sana',          // Kiswahili: so sorry, sending comfort
+        'pamoja' => 'Tuko pamoja',      // Kiswahili: we are together
+        'nakuelewa' => 'Nakuelewa',     // Kiswahili: I understand you
     ],
 
     // Reasons a student can choose when reporting a post or comment.

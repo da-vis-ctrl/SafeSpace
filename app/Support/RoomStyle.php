@@ -15,6 +15,10 @@ final class RoomStyle
         'money' => [38, 'coins'],
         'wellbeing' => [155, 'moon'],
         'general' => [185, 'chat'],
+        'first-year' => [95, 'people'],
+        'attachment' => [225, 'book'],
+        'late-night' => [250, 'moon'],
+        'exam-season' => [20, 'book'],
     ];
 
     /** SVG path data for each icon (24 x 24, drawn with a stroke). */

@@ -21,7 +21,7 @@ class RoomController extends Controller
     /** One room: its visible posts, newest first, 15 per page. */
     public function show(Room $room): View
     {
-        abort_unless($room->is_active, 404);
+        abort_unless($room->isOpen(), 404);
 
         $posts = $room->posts()
             ->visible()
@@ -30,6 +30,6 @@ class RoomController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('rooms.show', ['room' => $room, 'posts' => $posts]);
+        return view('rooms.show', ['room' => $room, 'posts' => $posts, 'tips' => \App\Models\RoomTip::for($room)->limit(3)->get()]);
     }
 }

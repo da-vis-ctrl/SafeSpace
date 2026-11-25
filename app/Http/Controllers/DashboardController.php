@@ -31,7 +31,7 @@ class DashboardController extends Controller
             'student' => $student,
             'greeting' => $hour < 12 ? __('Good morning') : ($hour < 17 ? __('Good afternoon') : __('Good evening')),
             'levels' => Moods::LEVELS,
-            'latestPost' => Post::visible()->whereHas('room', fn ($q) => $q->where('is_active', true))->with('room:id,name,slug')->latest()->first(['id', 'room_id', 'created_at']),
+            'latestPost' => Post::visible()->whereHas('room', fn ($q) => $q->active())->with('room:id,name,slug')->latest()->first(['id', 'room_id', 'created_at']),
             'nextEvent' => WellnessEvent::upcoming()->first(),
             'supportersReady' => SupporterProfile::listed()->where('accepting_chats', true)->count(),
         ];

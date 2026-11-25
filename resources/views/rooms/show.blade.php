@@ -22,6 +22,13 @@
     </div>
 </div>
 
+@if ($tips->isNotEmpty())
+    <section class="card card-soft" style="margin-top:16px" aria-label="Tips from the counselling team">
+        <strong>From the counselling team</strong>
+        <ul style="margin:8px 0 0; padding-left:20px">@foreach ($tips as $tip)<li>{{ $tip->body }}</li>@endforeach</ul>
+    </section>
+@endif
+
 <div class="room-actions">
     <span class="muted">{{ $posts->total() }} {{ \Illuminate\Support\Str::plural('post', $posts->total()) }}, newest first</span>
     @if (\App\Support\StudentArea::allows(auth()->user()))

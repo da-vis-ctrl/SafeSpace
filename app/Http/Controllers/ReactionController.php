@@ -16,7 +16,7 @@ class ReactionController extends Controller
     {
         $me = $request->user();
         abort_unless(StudentArea::allows($me), 403);
-        abort_unless($post->status === 'visible' && $post->room?->is_active, 404);
+        abort_unless($post->status === 'visible' && $post->room?->isOpen(), 404);
 
         $data = $request->validate(['type' => ['required', Rule::in(array_keys(config('safespace.reaction_types')))]]);
 

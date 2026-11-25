@@ -23,7 +23,7 @@ class PostController extends Controller
         abort_unless($request->user()->can('view', $post), 404);
 
         $post->load(['room', 'author:id,alias,role', 'author.supporterProfile']);
-        abort_unless($post->room->is_active, 404);
+        abort_unless($post->room->isOpen(), 404);
 
         $me = $request->user();
 
@@ -50,14 +50,14 @@ class PostController extends Controller
     public function create(Request $request, Room $room): View
     {
         abort_unless(StudentArea::allows($request->user()), 403);
-        abort_unless($room->is_active, 404);
+        abort_unless($room->isOpen(), 404);
 
         return view('posts.create', ['room' => $room]);
     }
 
     public function store(StorePostRequest $request, Room $room, SafetyScreener $screener): RedirectResponse
     {
-        abort_unless($room->is_active, 404);
+        abort_unless($room->isOpen(), 404);
 
         $post = new Post($request->validated());
         $post->room()->associate($room);
