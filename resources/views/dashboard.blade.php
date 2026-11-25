@@ -104,6 +104,18 @@
     @endif
 </section>
 
+@if (! empty($nextSession))
+    <section class="card card-soft" style="margin-bottom:16px" aria-label="{{ __('Your next session') }}">
+        <div class="spread">
+            <div>
+                <strong>{{ __('Your next counselling session') }}</strong>
+                <div class="muted">{{ $nextSession->scheduled_for->format('l j M, g:i a') }}</div>
+            </div>
+            <a class="btn" style="margin:0" href="{{ route('counselling.show', $nextSession) }}">{{ $nextSession->canJoinNow() ? __('Join now') : __('Details') }}</a>
+        </div>
+    </section>
+@endif
+
 @isset($staff)
     <ul class="tiles">
         <li style="grid-column: 1 / -1">

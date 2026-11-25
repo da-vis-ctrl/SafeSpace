@@ -40,6 +40,7 @@ class DataAccessController extends Controller
         'ROLE_CHANGED' => 'changed your account type',
         'SUPPORTER_PROFILE_VERIFIED' => 'checked and approved your supporter profile',
         'SUPPORTER_PROFILE_UNVERIFIED' => 'took the approval off your supporter profile',
+        'SESSION_PHONE_VIEWED' => 'looked at the phone number you gave for a phone session',
         'EMERGENCY_CONTACT_VIEWED' => 'looked at the emergency contact you saved, after a high-risk safety alert',
         'QUESTION_ANSWERED' => 'answered your question on Ask a counsellor',
         'QUESTION_DECLINED' => 'read your question on Ask a counsellor and did not publish it',

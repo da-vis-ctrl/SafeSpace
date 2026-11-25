@@ -9,3 +9,6 @@ Artisan::command('inspire', function () {
 
 // Deletes peer chat messages older than the retention period (config safespace.chat.retention_days).
 \Illuminate\Support\Facades\Schedule::command('model:prune')->daily();
+
+// Deletes phone numbers left over from sessions that finished more than a day ago.
+\Illuminate\Support\Facades\Schedule::command('appointments:tidy')->hourly();

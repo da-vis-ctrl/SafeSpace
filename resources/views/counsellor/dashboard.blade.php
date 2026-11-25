@@ -21,6 +21,12 @@
 <h1>Counsellor area</h1>
 <p class="muted">Safety alerts first, then the students you're supporting. Everything here is confidential.</p>
 
+<div class="row" style="margin:12px 0 0">
+    <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.sessions') }}">My sessions</a>
+    <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.availability') }}">My hours</a>
+    <a class="btn btn-ghost" style="margin:0" href="{{ route('counsellor.profile') }}">My profile</a>
+</div>
+
 <div class="section-head">
     <h2>Safety alerts</h2>
     <span class="muted">{{ $alerts->count() }} open</span>

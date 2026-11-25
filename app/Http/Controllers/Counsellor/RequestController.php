@@ -46,6 +46,10 @@ class RequestController extends Controller
             'scheduled_for.after' => 'The session time must be in the future.',
         ]);
 
+        if ($data['status'] === 'closed') {
+            $supportRequest->releaseSession();
+        }
+
         $supportRequest->forceFill([
             'status' => $data['status'],
             'priority' => $data['priority'],

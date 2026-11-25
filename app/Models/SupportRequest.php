@@ -17,7 +17,7 @@ class SupportRequest extends Model
 
     protected $fillable = ['topic', 'message', 'preferred_mode'];
 
-    protected $hidden = ['message'];
+    protected $hidden = ['message', 'session_phone'];
 
     public function uniqueIds(): array
     {
@@ -28,6 +28,8 @@ class SupportRequest extends Model
     {
         return [
             'message' => 'encrypted',
+            'session_phone' => 'encrypted',
+            'booked_directly' => 'boolean',
             'identity_disclosed' => 'boolean',
             'scheduled_for' => 'datetime',
             'closed_at' => 'datetime',
@@ -64,6 +66,35 @@ class SupportRequest extends Model
     public function isOpen(): bool
     {
         return ! in_array($this->status, ['closed', 'cancelled'], true);
+    }
+
+    public function endsAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->scheduled_for?->copy()->addMinutes($this->duration_minutes ?? 45);
+    }
+
+    /** A live, booked session (not yet over, not cancelled). */
+    public function isBookedSession(): bool
+    {
+        return $this->booked_directly && $this->status === 'scheduled' && $this->scheduled_for !== null;
+    }
+
+    /** The video link is shown to the student only from a few minutes before the session until shortly after it ends. */
+    public function canJoinNow(): bool
+    {
+        if (! $this->isBookedSession() || ! $this->meeting_url) {
+            return false;
+        }
+
+        $opens = $this->scheduled_for->copy()->subMinutes((int) config('safespace.booking.join_minutes_before', 10));
+
+        return now()->between($opens, $this->endsAt()->addMinutes(30));
+    }
+
+    /** Free the slot and clear anything private that was only needed for the session. */
+    public function releaseSession(): void
+    {
+        $this->forceFill(['slot_key' => null, 'session_phone' => null]);
     }
 
     public function statusLabel(): string

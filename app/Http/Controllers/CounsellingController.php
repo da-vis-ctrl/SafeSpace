@@ -11,6 +11,7 @@ use App\Support\StudentArea;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The student's side of counselling requests.
@@ -66,7 +67,13 @@ class CounsellingController extends Controller
     {
         abort_unless($request->user()->can('view', $supportRequest), 404);
 
-        $supportRequest->load(['counsellor:id,alias', 'messages.sender:id,alias,role']);
+        $supportRequest->load(['counsellor:id,alias', 'counsellor.counsellorProfile:id,user_id,display_name,title,office_note', 'messages.sender:id,alias,role']);
+
+        // PRIVACY: the phone number a student gave for a phone session is for the booked counsellor only, and each look is recorded.
+        $isAssigned = (int) $supportRequest->counsellor_id === $request->user()->id;
+        if ($isAssigned && $supportRequest->session_phone && $supportRequest->isBookedSession()) {
+            AuditLog::record($request->user(), 'SESSION_PHONE_VIEWED', $supportRequest->student, 'Phone session');
+        }
 
         return view('counselling.show', [
             'supportRequest' => $supportRequest,
@@ -100,12 +107,37 @@ class CounsellingController extends Controller
             ->with('status', 'Message sent.');
     }
 
+    /** A calendar file for a booked session. It deliberately leaves out the video link: join from SafeSpace. */
+    public function calendar(Request $request, SupportRequest $supportRequest): StreamedResponse
+    {
+        abort_unless($request->user()->can('view', $supportRequest) && $supportRequest->isBookedSession(), 404);
+
+        $start = $supportRequest->scheduled_for->copy()->utc();
+        $end = $supportRequest->endsAt()->utc();
+        $lines = [
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SafeSpace//Counselling//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+            'UID:session-' . $supportRequest->public_id . '@safespace',
+            'DTSTAMP:' . now()->utc()->format('Ymd\THis\Z'),
+            'DTSTART:' . $start->format('Ymd\THis\Z'),
+            'DTEND:' . $end->format('Ymd\THis\Z'),
+            'SUMMARY:Counselling session',
+            'DESCRIPTION:Open SafeSpace to join or to message your counsellor.',
+            'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:Counselling session in 30 minutes', 'END:VALARM',
+            'END:VEVENT', 'END:VCALENDAR',
+        ];
+
+        return response()->streamDownload(fn () => print(implode("
+", $lines) . "
+"), 'counselling-session.ics', ['Content-Type' => 'text/calendar; charset=UTF-8']);
+    }
+
     public function cancel(Request $request, SupportRequest $supportRequest): RedirectResponse
     {
         $me = $request->user();
         abort_unless($me->can('view', $supportRequest), 404);
         abort_unless($me->can('cancel', $supportRequest), 403);
 
+        $supportRequest->releaseSession();
         $supportRequest->forceFill(['status' => 'cancelled', 'closed_at' => now()])->save();
         AuditLog::record($me, 'COUNSELLING_REQUEST_CANCELLED', $supportRequest);
 

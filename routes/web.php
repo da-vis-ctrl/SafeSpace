@@ -24,6 +24,11 @@ use App\Http\Controllers\PeerApplicationController;
 use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CounsellorDirectoryController;
+use App\Http\Controllers\Counsellor\ProfileController as CounsellorProfileController;
+use App\Http\Controllers\Counsellor\AvailabilityController;
+use App\Http\Controllers\Counsellor\SessionController as CounsellorSessionController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Settings\EmergencyContactController as SettingsEmergencyContactController;
 use App\Http\Controllers\Counsellor\EmergencyContactController as CounsellorEmergencyContactController;
@@ -120,7 +125,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/counselling', [CounsellingController::class, 'index'])->name('counselling.index');
     Route::get('/counselling/new', [CounsellingController::class, 'create'])->name('counselling.create');
     Route::post('/counselling', [CounsellingController::class, 'store'])->middleware('throttle:5,1')->name('counselling.store');
+    Route::get('/counselling/team', [CounsellorDirectoryController::class, 'index'])->name('counselling.team');
+    Route::get('/counselling/team/{profile}', [CounsellorDirectoryController::class, 'show'])->name('counselling.book');
+    Route::post('/counselling/team/{profile}/book', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('counselling.book.store');
     Route::get('/counselling/{supportRequest}', [CounsellingController::class, 'show'])->name('counselling.show');
+    Route::get('/counselling/{supportRequest}/calendar', [CounsellingController::class, 'calendar'])->name('counselling.calendar');
     Route::post('/counselling/{supportRequest}/messages', [CounsellingController::class, 'message'])->middleware('throttle:20,1')->name('counselling.message');
     Route::post('/counselling/{supportRequest}/cancel', [CounsellingController::class, 'cancel'])->middleware('throttle:10,1')->name('counselling.cancel');
 
@@ -177,6 +186,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Counsellor area
     Route::middleware('role:counsellor')->prefix('counsellor')->group(function () {
         Route::get('/', CounsellorDashboardController::class)->name('counsellor.home');
+        Route::get('/profile', [CounsellorProfileController::class, 'edit'])->name('counsellor.profile');
+        Route::put('/profile', [CounsellorProfileController::class, 'update'])->middleware('throttle:20,1')->name('counsellor.profile.update');
+        Route::get('/availability', [AvailabilityController::class, 'index'])->name('counsellor.availability');
+        Route::post('/availability', [AvailabilityController::class, 'store'])->middleware('throttle:30,1')->name('counsellor.availability.store');
+        Route::delete('/availability/{availability}', [AvailabilityController::class, 'destroy'])->middleware('throttle:30,1')->name('counsellor.availability.destroy');
+        Route::post('/time-off', [AvailabilityController::class, 'storeOff'])->middleware('throttle:30,1')->name('counsellor.timeoff.store');
+        Route::delete('/time-off/{off}', [AvailabilityController::class, 'destroyOff'])->middleware('throttle:30,1')->name('counsellor.timeoff.destroy');
+        Route::get('/sessions', [CounsellorSessionController::class, 'index'])->name('counsellor.sessions');
         Route::post('/requests/{supportRequest}/claim', [CounsellorRequestController::class, 'claim'])->middleware('throttle:30,1')->name('counsellor.requests.claim');
         Route::put('/requests/{supportRequest}', [CounsellorRequestController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.requests.update');
         Route::put('/safety-events/{safetyEvent}', [SafetyEventController::class, 'update'])->middleware('throttle:30,1')->name('counsellor.safety-events.update');

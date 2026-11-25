@@ -109,6 +109,14 @@ return [
         ],
     ],
 
+    // Booking a counselling session. PLACEHOLDERS: the counselling office would set these in a real service.
+    'booking' => [
+        'join_minutes_before' => 10,   // the video link appears this many minutes before a session
+        'max_upcoming_per_student' => 2,
+        'video_hosts' => ['meet.google.com', 'teams.microsoft.com', 'teams.live.com'],
+        'topics_note' => 'The short note a student adds is private: only the counsellor they book can read it.',
+    ],
+
     // Events that students post themselves. PLACEHOLDERS until the counselling office / supervisor confirm them.
     'events' => [
         'max_pending_per_student' => 3,   // events waiting for a moderator, per student

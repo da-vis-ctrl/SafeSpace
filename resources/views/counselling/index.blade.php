@@ -8,7 +8,10 @@
         <h1>Talk to a counsellor</h1>
         <p class="muted" style="margin:0">Ask for a conversation with a university counsellor. You stay anonymous: they see your alias, not your name.</p>
     </div>
-    <a class="btn" style="margin-top:4px" href="{{ route('counselling.create') }}">Ask for a counsellor</a>
+    <div class="row" style="margin-top:4px">
+        <a class="btn" style="margin:0" href="{{ route('counselling.team') }}">Book a session</a>
+        <a class="btn btn-ghost" style="margin:0" href="{{ route('counselling.create') }}">Ask for any counsellor</a>
+    </div>
 </div>
 
 @if ($requests->isEmpty())

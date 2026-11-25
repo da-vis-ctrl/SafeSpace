@@ -41,6 +41,8 @@ class DashboardController extends Controller
             $data['unreadChats'] = Conversation::where(fn ($q) => $q->where('student_id', $me->id)->orWhere('supporter_id', $me->id))
                 ->get()->filter(fn (Conversation $c) => $c->isUnreadFor($me))->count();
             $data['openRequest'] = SupportRequest::where('student_id', $me->id)->whereNotIn('status', ['closed', 'cancelled'])->latest()->first();
+            $data['nextSession'] = SupportRequest::where('student_id', $me->id)->where('status', 'scheduled')->where('booked_directly', true)
+                ->where('scheduled_for', '>', now()->subHour())->orderBy('scheduled_for')->first();
             $data['journalCount'] = $me->journalEntries()->count();
             $data['copingCount'] = $me->copingItems()->count();
             $data['hasPlan'] = $me->safetyPlan()->exists();

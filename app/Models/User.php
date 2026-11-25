@@ -71,6 +71,21 @@ class User extends Authenticatable
         return $this->hasMany(CopingItem::class);
     }
 
+    public function counsellorProfile(): HasOne
+    {
+        return $this->hasOne(CounsellorProfile::class);
+    }
+
+    public function availabilities(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CounsellorAvailability::class)->orderBy('weekday')->orderBy('start_time');
+    }
+
+    public function timeOff(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CounsellorTimeOff::class)->orderBy('on_date');
+    }
+
     public function emergencyContact(): HasOne
     {
         return $this->hasOne(EmergencyContact::class);

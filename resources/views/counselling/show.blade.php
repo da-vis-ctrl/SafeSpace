@@ -62,7 +62,7 @@
     <dl class="facts">
         <div><dt>Way to talk</dt><dd>{{ $modes[$supportRequest->preferred_mode] ?? $supportRequest->preferred_mode }}</dd></div>
         <div><dt>Counsellor</dt><dd>{{ $supportRequest->counsellor?->alias ?? 'Not assigned yet' }}</dd></div>
-        @if ($supportRequest->scheduled_for && $supportRequest->status === 'scheduled')
+        @if ($supportRequest->scheduled_for && $supportRequest->status === 'scheduled' && ! $supportRequest->isBookedSession())
             <div><dt>Session</dt><dd>{{ $supportRequest->scheduled_for->format('l j M, g:i a') }}</dd></div>
         @endif
         @if ($isCounsellor)
@@ -70,6 +70,37 @@
         @endif
     </dl>
 </div>
+
+@if ($supportRequest->isBookedSession())
+    @php
+        $profile = $supportRequest->counsellor?->counsellorProfile;
+        $joinOpens = $supportRequest->scheduled_for->copy()->subMinutes((int) config('safespace.booking.join_minutes_before', 10));
+    @endphp
+    <section class="card" aria-labelledby="session-card">
+        <h2 id="session-card" style="margin-top:0">Your session</h2>
+        <p style="margin:0 0 4px"><strong>{{ $supportRequest->scheduled_for->format('l j M Y, g:i a') }}</strong> to {{ $supportRequest->endsAt()->format('g:i a') }}@if ($profile), with {{ $profile->display_name }}@endif</p>
+
+        @if ($supportRequest->preferred_mode === 'online')
+            @if ($isCounsellor || $supportRequest->canJoinNow())
+                <p style="margin:8px 0 0"><a class="btn" href="{{ $supportRequest->meeting_url }}" target="_blank" rel="noopener noreferrer">Join video session</a></p>
+                <p class="hint">Opens Google Meet or Teams in a new tab. @unless ($isCounsellor) Your counsellor may see the name on your account there. @endunless</p>
+            @else
+                <p class="muted" style="margin:8px 0 0">Video session. The join button appears here at {{ $joinOpens->format('g:i a') }}, {{ config('safespace.booking.join_minutes_before') }} minutes before it starts.</p>
+            @endif
+        @elseif ($supportRequest->preferred_mode === 'phone')
+            @if ($isCounsellor && $supportRequest->session_phone)
+                <p style="margin:8px 0 0">Call the student on <strong>{{ $supportRequest->session_phone }}</strong> at the session time. This number is deleted when you close the session.</p>
+                <p><a class="btn" href="tel:{{ preg_replace('/[^0-9+]/', '', $supportRequest->session_phone) }}">Call now</a></p>
+            @else
+                <p class="muted" style="margin:8px 0 0">Phone session. Your counsellor will call the number you gave. Keep your phone nearby.</p>
+            @endif
+        @else
+            <p class="muted" style="margin:8px 0 0">In person{{ $profile?->office_note ? ': ' . $profile->office_note : '' }}.</p>
+        @endif
+
+        <p style="margin:12px 0 0"><a href="{{ route('counselling.calendar', $supportRequest) }}">Add to my calendar</a></p>
+    </section>
+@endif
 
 <section class="card" aria-labelledby="conversation">
     <h2 id="conversation">Conversation</h2>
