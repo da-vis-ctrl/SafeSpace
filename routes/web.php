@@ -25,6 +25,7 @@ use App\Http\Controllers\SupporterDirectoryController;
 use App\Http\Controllers\SupporterProfileController;
 use App\Http\Controllers\CommunityEventController;
 use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\ProgrammeController;
 use App\Http\Controllers\Counsellor\TipController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CounsellorDirectoryController;
@@ -144,6 +145,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Peer supporters and mentors
     Route::middleware('role:student,peer_supporter')->group(function () {
+        Route::get('/programmes', [ProgrammeController::class, 'index'])->name('programmes.index');
+        Route::get('/programmes/{slug}', [ProgrammeController::class, 'show'])->name('programmes.show');
+        Route::post('/programmes/{slug}/days/{day}', [ProgrammeController::class, 'toggle'])->middleware('throttle:60,1')->whereNumber('day')->name('programmes.toggle');
         Route::get('/academy', [TrainingController::class, 'index'])->name('academy.index');
         Route::get('/academy/certificate', [TrainingController::class, 'certificate'])->name('academy.certificate');
         Route::get('/academy/{slug}', [TrainingController::class, 'show'])->name('academy.show');

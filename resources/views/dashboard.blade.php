@@ -213,6 +213,13 @@
             </a>
         </li>
         <li>
+            <a class="tile" href="{{ route('programmes.index') }}">
+                <span class="ic">{!! $icon($paths['calm']) !!}</span>
+                <strong>{{ __('Guided programmes') }}</strong>
+                <span class="s">{{ __('Seven small steps, at your own pace') }}</span>
+            </a>
+        </li>
+        <li>
             <a class="tile" href="{{ route('coping.index') }}">
                 <span class="ic">{!! $icon($paths['coping']) !!}</span>
                 <strong>{{ __('Coping toolbox') }}</strong>
