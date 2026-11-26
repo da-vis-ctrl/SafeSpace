@@ -33,6 +33,7 @@ use App\Http\Controllers\Counsellor\ProfileController as CounsellorProfileContro
 use App\Http\Controllers\Counsellor\AvailabilityController;
 use App\Http\Controllers\Counsellor\SessionController as CounsellorSessionController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Admin\AlertResponseController;
 use App\Http\Controllers\Settings\EmergencyContactController as SettingsEmergencyContactController;
 use App\Http\Controllers\Counsellor\EmergencyContactController as CounsellorEmergencyContactController;
 use App\Http\Controllers\Moderation\EventReviewController;
@@ -232,6 +233,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('admin.home');
         Route::get('/insights', InsightsController::class)->name('admin.insights');
+        Route::get('/alerts', AlertResponseController::class)->name('admin.alerts');
         Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
         Route::get('/reports/view', [ReportsController::class, 'show'])->middleware('throttle:20,1')->name('admin.reports.view');
         Route::get('/reports/spreadsheet', [ReportsController::class, 'csv'])->middleware('throttle:20,1')->name('admin.reports.csv');

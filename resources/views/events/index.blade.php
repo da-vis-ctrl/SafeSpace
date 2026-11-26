@@ -145,7 +145,8 @@
         </ul>
     @endif
 @else
-    <div class="card" style="margin-top:20px">
+    <div class="card" style="margin-top:20px; text-align:center">
+        @include('partials.empty-art')
         <h2>No events coming up</h2>
         <p class="muted" style="margin:0">@if ($category) Nothing in this category right now. <a href="{{ route('events.index', array_filter(['campus' => $campusFilter])) }}">See all events</a>. @else New workshops and groups will appear here. In the meantime, the <a href="{{ route('rooms.index') }}">support rooms</a> are always open.@endif</p>
     </div>

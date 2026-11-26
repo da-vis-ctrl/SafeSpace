@@ -10,7 +10,7 @@
 </div>
 
 @if ($events->isEmpty())
-    <div class="card" style="margin-top:16px"><p class="muted" style="margin:0">You haven't posted an event yet.</p></div>
+    <div class="card" style="margin-top:16px; text-align:center">@include('partials.empty-art')<p class="muted" style="margin:0">You haven't posted an event yet.</p></div>
 @else
     <ul class="threads">
         @foreach ($events as $event)

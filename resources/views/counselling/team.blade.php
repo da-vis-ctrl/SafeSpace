@@ -20,7 +20,7 @@
 <p class="muted" style="max-width:40rem">Choose who you'd like to talk to and book a time that suits you. You stay anonymous: counsellors see your alias, not your name. Prefer not to choose? <a href="{{ route('counselling.create') }}">Ask for any counsellor</a> and the next one available will reply.</p>
 
 @if ($profiles->isEmpty())
-    <div class="card"><p class="muted" style="margin:0">No counsellors are taking bookings yet. You can still <a href="{{ route('counselling.create') }}">ask for a counsellor</a> and one will reply here.</p></div>
+    <div class="card" style="text-align:center">@include('partials.empty-art')<p class="muted" style="margin:0">No counsellors are taking bookings yet. You can still <a href="{{ route('counselling.create') }}">ask for a counsellor</a> and one will reply here.</p></div>
 @else
     <div class="team">
         @foreach ($profiles as $profile)

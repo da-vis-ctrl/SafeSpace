@@ -102,6 +102,14 @@
         [data-contrast="high"] :focus-visible { outline: 4px solid #f2b84b; outline-offset: 3px; }
         [data-contrast="high"] .card, [data-contrast="high"] input, [data-contrast="high"] select, [data-contrast="high"] textarea { border-width: 2px; border-color: var(--field); }
 
+        /* A thin woven-style band under the header, in the theme's own colours. */
+        .pattern-band { height: 8px; background:
+            linear-gradient(135deg, var(--green) 25%, transparent 25%) -8px 0 / 16px 16px,
+            linear-gradient(225deg, var(--green) 25%, transparent 25%) -8px 0 / 16px 16px,
+            linear-gradient(315deg, var(--accent) 25%, transparent 25%) 0 0 / 16px 16px,
+            linear-gradient(45deg, var(--accent) 25%, var(--bg) 25%) 0 0 / 16px 16px; }
+        @media print { .pattern-band { display: none; } }
+
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
         body { font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1.0625rem; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
@@ -374,6 +382,7 @@
             </nav>
         @endif
     </header>
+    <div class="pattern-band" aria-hidden="true"></div>
 
     @auth
         @php $onSettings = request()->routeIs('settings.*'); @endphp
@@ -461,7 +470,7 @@
         <div class="notice" role="note">
             <strong>{{ config('app.name') }} is not an emergency service.</strong>
             If you are in immediate danger or thinking about harming yourself, please contact emergency help right away.
-            <em>Verified contacts will be added after confirmation with the university counselling office.</em>
+            Helplines and nearby clinics are listed on the help page.
             <a href="{{ route('help') }}">Get help now</a>
         </div>
 

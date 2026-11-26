@@ -62,5 +62,5 @@ it('opens every admin and moderator page with the demo data', function () {
 });
 
 it('opens the public pages with the demo data', function () {
-    expect(failingPages($this, null, ['/', '/help', '/help/directory', '/login', '/register']))->toBe([]);
+    expect(failingPages($this, null, ['/', '/help', '/help/directory', '/privacy', '/terms', '/login', '/register']))->toBe([]);
 });

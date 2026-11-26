@@ -102,6 +102,32 @@
     </form>
 </div>
 
+@php
+    $byDay = $entries->keyBy(fn ($e) => $e->entry_date->toDateString());
+    $gardenDays = collect(range(13, 0))->map(fn ($n) => now()->subDays($n)->startOfDay());
+    $planted = $gardenDays->filter(fn ($d) => $byDay->has($d->toDateString()))->count();
+@endphp
+<section class="card" style="margin-bottom:16px" aria-labelledby="garden-title">
+    <h2 id="garden-title" style="margin-top:0">Your garden</h2>
+    <p class="muted" style="margin:0 0 8px">One plant for each day you checked in over the last two weeks. Taller plants with more leaves are lighter days, and every plant counts. Days you didn't check in are just resting seeds.</p>
+    <svg viewBox="0 0 280 100" width="100%" style="max-width:520px; display:block" role="img" aria-label="A garden of {{ $planted }} plants, one for each day you checked in during the last two weeks. Taller, leafier plants are better days.">
+        <line x1="0" y1="90" x2="280" y2="90" stroke="var(--line)" stroke-width="2"/>
+        @foreach ($gardenDays as $i => $day)
+            @php $x = 10 + $i * 20; $entry = $byDay->get($day->toDateString()); @endphp
+            @if ($entry)
+                @php $h = 14 + $entry->mood * 11; $leaves = max(1, $entry->mood); @endphp
+                <line x1="{{ $x }}" y1="90" x2="{{ $x }}" y2="{{ 90 - $h }}" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"/>
+                @for ($l = 0; $l < $leaves; $l++)
+                    @php $ly = 90 - 8 - $l * ($h - 10) / max(1, $leaves); $dir = $l % 2 ? 1 : -1; @endphp
+                    <ellipse cx="{{ $x + $dir * 5 }}" cy="{{ $ly }}" rx="5" ry="2.6" fill="var(--green)" opacity="{{ 0.55 + 0.09 * $entry->mood }}" transform="rotate({{ $dir * -25 }} {{ $x + $dir * 5 }} {{ $ly }})"/>
+                @endfor
+            @else
+                <circle cx="{{ $x }}" cy="88" r="2.4" fill="var(--muted)" opacity=".5"/>
+            @endif
+        @endforeach
+    </svg>
+</section>
+
 <div class="card">
     <div class="spread">
         <h2 style="margin:0">Your last 30 days</h2>

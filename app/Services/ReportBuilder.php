@@ -91,6 +91,7 @@ class ReportBuilder
                 'week' => $week->copy(),
                 'students' => $this->shown($weekStudents, $weekStudents),
                 'average' => $this->shown($weekStudents, round((float) $inWeek->avg('mood'), 1)),
+                'term' => \App\Support\AcademicCalendar::labelForWeek($week),
             ]);
         }
 
@@ -223,7 +224,7 @@ class ReportBuilder
             $rows->push(['Mood check-ins', "Check-ins scoring $score", $count]);
         }
         foreach ($r['mood']['weeks'] as $w) {
-            $rows->push(['Mood by week', 'Week of ' . $w['week']->format('j M Y') . ' (average mood)', $v($w['average'])]);
+            $rows->push(['Mood by week', 'Week of ' . $w['week']->format('j M Y') . ($w['term'] ? ' [' . $w['term'] . ']' : '') . ' (average mood)', $v($w['average'])]);
         }
 
         $rows->push(['Rooms', 'Posts', $v($r['rooms']['posts'])]);

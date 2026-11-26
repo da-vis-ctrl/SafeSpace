@@ -87,7 +87,7 @@
             </div>
         @endforeach
     </div>
-    <div class="trend-labels" aria-hidden="true">@foreach ($r['mood']['weeks'] as $w)<span>{{ $w['week']->format('j M') }}</span>@endforeach</div>
+    <div class="trend-labels" aria-hidden="true">@foreach ($r['mood']['weeks'] as $w)<span>{{ $w['week']->format('j M') }}@if ($w['term'])<br><strong>{{ $w['term'] }}</strong>@endif</span>@endforeach</div>
     <p class="note" style="margin-top:8px">Hatched bars: fewer than {{ $min }} students checked in that week, so the figure is hidden.</p>
     @if ($r['mood']['spread'])
         <div class="bars" style="margin-top:8px">

@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SafeSpace
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A pseudonymous mental-health support platform for university students in Kenya. Students use aliases, never names, and get support in three ways:
 
-## About Laravel
+- **Peers:** support rooms, one-to-one peer chat, trained peer supporters and mentors.
+- **Counsellors:** ask for a counsellor or book a session (video, phone or in person), private counselling chat, "Ask a counsellor".
+- **Tools:** mood check-ins, a private journal, coping toolbox, safety plan, guided programmes, calm tools and an offline safety kit.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Around that core: wellness events (students can post their own, with posters and moderator approval), a help directory of real Kenyan helplines, hospitals and clinics, an optional emergency contact, admin reports and insights, a peer supporter academy, accessibility settings and a Kiswahili (beta) interface.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Final-year project, BSc Information Technology, Mount Kenya University.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+Laravel 13, PHP 8.3 or newer, Blade views, SQLite for local development, Pest tests. Developed on Windows with Laravel Herd.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Run it
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve        (or open it through Herd)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Add to `.env`:
 
-## Contributing
+```
+APP_TIMEZONE=Africa/Nairobi
+DEMO_CONTACT_PHONE=           # your own number, for the emergency-contact demo (never committed)
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Run the tests with `php artisan test`.
 
-## Code of Conduct
+## Demo accounts (password `password`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Alias | Role |
+|---|---|
+| DemoStudent | Student |
+| DemoPeerSupporter, DemoMentor | Peer supporter, mentor |
+| DemoCounsellor, DemoCounsellor2, DemoCounsellor3 | Counsellors, each with a profile and weekly hours |
+| DemoModerator | Moderator |
+| DemoAdmin | Admin |
 
-## Security Vulnerabilities
+`php artisan migrate:fresh --seed` resets the demo to a clean state at any time.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Privacy rules the code enforces
 
-## License
+- Pseudonymity only. SafeSpace never claims absolute anonymity.
+- Roles are checked on the server for every request.
+- Journals, mood notes, safety plans, counselling content and peer chats are encrypted. Moderators and admins have no access to them.
+- Contact details are blocked in public posts, events and chats.
+- Anything a staff member looks at that belongs to a student (emergency contact, a session phone number) is recorded and shown to the student under "Who has seen my data".
+- Reports and insights show totals only. Figures from fewer than 10 students are hidden.
+- No diagnosis anywhere. Safety levels are routing levels only.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Things to review before any real use
+
+These are written as editable settings or seed data, not hard-coded:
+
+- `config/academic_calendar.php`: placeholder key dates.
+- `config/training.php` and `config/programmes.php`: draft academy and programme wording (needs counsellor review).
+- `config/safespace.php`: limits and defaults (chat retention, booking rules, minimum group size).
+- Safety word list: development test words only.
+- Help directory entries: each shows its source and date checked. Re-check them regularly. Admins can edit them under Admin, Help entries.
+- Campus names: placeholders until the real list is confirmed.
+
+## Structure
+
+`app/Http/Controllers` request handling, grouped by who uses it (`Admin`, `Counsellor`, `Moderation`, `Settings`). `app/Services` business logic (safety screening, reports, insights, slot finding). `app/Models` data. `database/seeders` demo and public-directory data. `tests/Feature` Pest tests, one file per feature, including a smoke test that opens every page against the demo data.
+
+## Roadmap
+
+Multi-university onboarding, per-campus counselling teams, country-aware help resources, native-speaker review of Kiswahili, a usability study with students, and a data protection review.

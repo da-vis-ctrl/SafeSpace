@@ -72,6 +72,7 @@ class Insights
                 'week' => $week,
                 'students' => $shown ? $students : null,
                 'average' => $shown ? round($entries->avg('mood'), 1) : null,
+                'term' => \App\Support\AcademicCalendar::labelForWeek($week),
             ];
         });
     }

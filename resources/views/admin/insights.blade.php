@@ -64,10 +64,10 @@
         <div class="plot" role="img" aria-label="Average mood per week. See the table below for the numbers.">
             @foreach ([1, 2, 3, 4, 5] as $v)<span class="grid" style="bottom: {{ $v * 20 }}%"></span>@endforeach
             @foreach ($mood as $w)
-                <div class="col" tabindex="0">
+                <div class="col" tabindex="0" @if ($w['term']) style="background: color-mix(in srgb, var(--green) 9%, transparent)" @endif>
                     @if ($w['average'] !== null)
                         <span class="bar" style="height: {{ $w['average'] * 20 }}%"></span>
-                        <span class="tip">Week of {{ $w['week']->format('j M') }}: {{ $w['average'] }} ({{ $w['students'] }} students)</span>
+                        <span class="tip">Week of {{ $w['week']->format('j M') }}: {{ $w['average'] }} ({{ $w['students'] }} students){{ $w['term'] ? ' · ' . $w['term'] : '' }}</span>
                     @else
                         <span class="none"></span>
                         <span class="tip">Week of {{ $w['week']->format('j M') }}: {{ strtolower($few) }}</span>
@@ -79,7 +79,11 @@
     <div class="weeks" aria-hidden="true">
         @foreach ($mood as $w)<span>{{ $w['week']->format('j M') }}</span>@endforeach
     </div>
-    <div class="key"><span><i style="background: repeating-linear-gradient(135deg, transparent 0 3px, var(--muted) 3px 5px)"></i>Hidden: {{ strtolower($few) }} checked in</span></div>
+    <div class="key"><span><i style="background: repeating-linear-gradient(135deg, transparent 0 3px, var(--muted) 3px 5px)"></i>Hidden: {{ strtolower($few) }} checked in</span><span><i style="background: color-mix(in srgb, var(--green) 25%, transparent)"></i>Shaded: a key date in the academic calendar</span></div>
+    @php $marked = $mood->filter(fn ($w) => $w['term']); @endphp
+    @if ($marked->isNotEmpty())
+        <p class="sub" style="margin-top:8px">Key dates in this period: {{ $marked->map(fn ($w) => $w['term'] . ' (week of ' . $w['week']->format('j M') . ')')->join(', ') }}.</p>
+    @endif
 
     <details class="table-view">
         <summary>Show as a table</summary>
@@ -87,7 +91,7 @@
             <thead><tr><th scope="col">Week of</th><th scope="col">Average mood</th><th scope="col">Students</th></tr></thead>
             <tbody>
                 @foreach ($mood as $w)
-                    <tr><td>{{ $w['week']->format('j M Y') }}</td><td>{{ $w['average'] ?? 'Hidden' }}</td><td>{{ $w['students'] ?? $few }}</td></tr>
+                    <tr><td>{{ $w['week']->format('j M Y') }}{{ $w['term'] ? ' (' . $w['term'] . ')' : '' }}</td><td>{{ $w['average'] ?? 'Hidden' }}</td><td>{{ $w['students'] ?? $few }}</td></tr>
                 @endforeach
             </tbody>
         </table>
